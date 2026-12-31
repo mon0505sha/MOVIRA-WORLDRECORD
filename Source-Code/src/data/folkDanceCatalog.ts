@@ -15,6 +15,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Kanchipuram silk stitched sari with pleated fan, temple jewelry (Oddiyanam, Jhumka), Alta red-dyed hands/feet, and Salangai (ankle bells).',
     instruments: ['Mridangam', 'Nattuvangam (cymbals)', 'Carnatic Vocal', 'Violin & Flute'],
+    culturalImportance:
+      'Preserves sacred South Indian temple aesthetics, Sanskrit and Tamil poetic storytelling, and classical Carnatic rhythmic architecture across generations.',
+    interestingFacts: [
+      'Its name combines Bhava (emotion), Raga (melody), and Tala (rhythm) with Natya (drama).',
+      'Dancers use 28 single-hand (Asamyuta) and 24 double-hand (Samyuta) mudras to narrate entire epics without spoken words.',
+      'Classical performances traditionally open with Alarippu, a rhythmic offering that awakens every joint from eyes to ankles.',
+    ],
     rhythmMeter: 'Adi Tala (8-Beat Cycle)',
     defaultBpm: 96,
     difficulty: 'Intermediate',
@@ -123,6 +130,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Vibrant knee-length folk skirt or dhoti with colourful borders, beaded necklaces, Salangai ankle bells, and a flower-and-parrot crowned Karagam pot.',
     instruments: ['Thavil (barrel drum)', 'Nadaswaram (windpipe)', 'Pambai', 'Urumi'],
+    culturalImportance:
+      'Central to Tamil Nadu’s Mariamman rain and harvest festivals, symbolizing community resilience, devotion, and athletic grace.',
+    interestingFacts: [
+      'The Karagam pot is traditionally filled with uncooked rice and crowned with a paper parrot and fresh jasmine garlands.',
+      'Master performers can dance while balancing the pot on their head without touching it—even during deep knee bends and spins.',
+      'Ancient Sangam literature mentions its ancestor as Kudakoothu ("pot dance").',
+    ],
     rhythmMeter: '4/4 & 6/8 Folk Thavil Beat',
     defaultBpm: 118,
     difficulty: 'Intermediate',
@@ -217,6 +231,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Traditional Pavadai Thavani (half-sari) or cotton sari with jasmine flowers in braided hair.',
     instruments: ['Group Vocal (Kummi Paattu)', 'Handclaps (Kai Kottu)', 'Udukkai (optional)', 'Manjira'],
+    culturalImportance:
+      'Celebrates sisterhood, oral folk poetry, and Pongal harvest gratitude across rural Tamil Nadu and Kerala without needing expensive instruments.',
+    interestingFacts: [
+      'Kummi is one of the oldest folk forms in South India, predating many orchestral accompaniments.',
+      'Variations include Poonthatti Kummi (flower-basket dance), Deepa Kummi (with oil lamps), and Kulavai Kummi.',
+      'The rhythm accelerates organically as the circle sings faster, creating an uplifting communal crescendo.',
+    ],
     rhythmMeter: '4/4 & 3/4 Clap Cadence',
     defaultBpm: 102,
     difficulty: 'Beginner',
@@ -318,6 +339,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Colourful silk Pavadai Thavani or sari for women; Veshti/Dhoti with Angavastram for men, holding lacquered wooden sticks.',
     instruments: ['Kolu (wooden sticks)', 'Mridangam', 'Thavil', 'Harmonium & Vocal'],
+    culturalImportance:
+      'Fosters teamwork, spatial awareness, and festive community bonding during Pongal, Krishna Janmashtami, and temple processions.',
+    interestingFacts: [
+      'In Pinnal Kolattam, dancers hold colourful ribbons tied to a central pole and braid them into intricate patterns while dancing.',
+      'Wooden sticks are traditionally crafted from seasoned teak or neem wood and painted in bright lacquered stripes.',
+      'Ancient texts refer to stick dances as Danda Rasaka.',
+    ],
     rhythmMeter: '4/4 & 8-Beat Stick Pattern',
     defaultBpm: 114,
     difficulty: 'Beginner',
@@ -419,6 +447,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'White or bright Veshti/dhoti, colourful sash, matching turban, Salangai ankle bells, and a flowing hand kerchief (Thundu).',
     instruments: ['Thavil', 'Thappu (frame drum)', 'Kudam (clay pot)', 'Harmonium'],
+    culturalImportance:
+      'Keeps oral Tamil ballads, Ramayana episodes, and village hero stories alive through synchronized community movement.',
+    interestingFacts: [
+      'The word "Oyil" literally translates to beauty, grace, and elegance in Tamil.',
+      'Dancers wear heavy brass Salangai ankle bells so every unison stamp produces a resonant percussive chorus.',
+      'Originally performed exclusively by men in southern Tamil Nadu, today women and youth troupes perform it worldwide.',
+    ],
     rhythmMeter: '4/4 & 8-Beat March',
     defaultBpm: 116,
     difficulty: 'Beginner',
@@ -513,6 +548,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Iridescent blue-green peacock feather costume with expandable tail fan, crested peacock beak headdress, and Salangai ankle bells.',
     instruments: ['Nadaswaram', 'Thavil', 'Pambai', 'Salangai'],
+    culturalImportance:
+      'Honours Lord Murugan and celebrates the arrival of monsoon rains, linking Tamil temple devotion with nature’s beauty.',
+    interestingFacts: [
+      'Dancers wear a mechanical peacock tail fan that can be opened dramatically mid-dance using a hidden cord.',
+      'Advanced performers execute Mayilattam balanced atop tall wooden stilts called Kattai.',
+      'The neck-glide isolation (Attami) mimics a real peacock scanning the forest canopy.',
+    ],
     rhythmMeter: '6/8 & 4/4 Avian Pulse',
     defaultBpm: 108,
     difficulty: 'Intermediate',
@@ -607,6 +649,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Nine-yard Nauvari silk sari draped in dhoti style, Kamarpatta waist belt, Nath nose ring, and heavy Ghungroo.',
     instruments: ['Dholki', 'Tabla', 'Harmonium', 'Manjira'],
+    culturalImportance:
+      'Historically boosted the morale of Maratha soldiers and remains a cornerstone of Maharashtra’s vibrant Tamasha folk theatre.',
+    interestingFacts: [
+      'The word Lavani derives from "Lavanya," meaning beauty and grace.',
+      'Dancers wear a nine-yard Nauvari sari draped like trousers to allow brisk footwork and deep knee bends.',
+      'Performances blend fast rhythmic footwork (Thumka) with subtle, witty facial expressions.',
+    ],
     rhythmMeter: '6/8 & 4/4 Dholki Groove',
     defaultBpm: 120,
     difficulty: 'Intermediate',
@@ -657,6 +706,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Flared mirror-work Ghaghra skirt, Choli blouse, sheer Odhani veil, Borla forehead ornament, and Lac bangles.',
     instruments: ['Dholak', 'Shehnai', 'Nagada', 'Sarangi'],
+    culturalImportance:
+      'Marks auspicious milestones—welcoming a bride into her new home and celebrating Gangaur and Teej across Rajasthan.',
+    interestingFacts: [
+      'Originally developed by the Bhil tribe to worship Goddess Saraswati before being embraced by Rajput royal courts.',
+      'The flared Ghaghra skirt can weigh several kilograms and is embroidered with tiny mirrors (shisha) that shimmer as dancers spin.',
+      'Ghoomar emphasizes graceful, unbroken circular turns ("ghoomna") without ever breaking eye poise.',
+    ],
     rhythmMeter: '8-Beat Kaharwa Lilt',
     defaultBpm: 98,
     difficulty: 'Beginner',
@@ -715,6 +771,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Golden Muga silk Mekhela Chador with red motifs for women; Dhoti and Gamosa scarf for men.',
     instruments: ['Assamese Dhol', 'Pepa (buffalo-horn pipe)', 'Gogona (jaw harp)', 'Taal (cymbals)'],
+    culturalImportance:
+      'Unites all communities of Assam during Rongali Bihu to celebrate spring fertility, agricultural renewal, and Assamese identity.',
+    interestingFacts: [
+      'The Pepa wind instrument is handcrafted from a water buffalo horn with a bamboo reed.',
+      'Traditional Bihu attire is woven from golden Muga silk, which is unique to Assam and grows more lustrous with every wash.',
+      'Bihu songs (Bihu Geet) celebrate love, nature, and the Brahmaputra river.',
+    ],
     rhythmMeter: '4/4 Brisk Harvest Beat',
     defaultBpm: 118,
     difficulty: 'Beginner',
@@ -773,6 +836,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Pagri (turban with fan crest), Kurta, embroidered Waistcoat (Jugi), Tehmat/Lungi or Salwar, and ankle bells (Ghungroo).',
     instruments: ['Dhol (double-headed drum)', 'Algoza (twin flutes)', 'Chimta (tongs)', 'Tumbi (single-string lute)'],
+    culturalImportance:
+      'Celebrates Punjab’s Vaisakhi wheat harvest and symbolizes joy, gratitude, and community vitality worldwide.',
+    interestingFacts: [
+      'Bhangra’s signature 8-beat Chaal rhythm is driven by the bass (dagga) and treble (tilli) ends of the Dhol.',
+      'Traditional Bhangra songs are punctuated by energetic vocal calls called "Boliyan."',
+      'Even a single Bhangra routine burns high calories because the knees stay continuously bouncy.',
+    ],
     rhythmMeter: '8-Beat Keherwa (4/4)',
     defaultBpm: 112,
     difficulty: 'Beginner',
@@ -924,6 +994,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Chaniya Choli (mirror-work flared skirt and blouse) with Dupatta; Kediyu (pleated tunic) and Dhoti for men.',
     instruments: ['Dhol', 'Dholak', 'Manjira (hand cymbals)', 'Shehnai'],
+    culturalImportance:
+      'Honours Goddess Durga during the nine nights of Navratri, symbolizing the eternal cycle of life and cosmic energy.',
+    interestingFacts: [
+      'The word Garba comes from "Garbha Deep," referring to the lit clay lamp placed at the center of the dance circle.',
+      'In 2023, UNESCO inscribed Garba of Gujarat on the Representative List of the Intangible Cultural Heritage of Humanity.',
+      'Circles expand smoothly as hundreds of dancers join in unison counter-clockwise.',
+    ],
     rhythmMeter: '6/8 & 4/4 Chalti',
     defaultBpm: 104,
     difficulty: 'Beginner',
@@ -1075,6 +1152,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Traje de Flamenca (ruffled polka-dot dress) and shawl for women; Traje Corto (short jacket, high-waisted trousers, Cordovan hat) for men.',
     instruments: ['Flamenco Guitar', 'Palmas (handclaps)', 'Cajón', 'Castanets (Palillos)'],
+    culturalImportance:
+      'Serves as the social heart of Andalusia’s spring Feria de Abril, bringing families and neighbors together in joyful paired storytelling.',
+    interestingFacts: [
+      'A complete Sevillanas always consists of four distinct musical verses (coplas), each ending with a dramatic freeze (remate).',
+      'Unlike solo improvisational Flamenco, Sevillanas follows a shared choreography anyone at the fair can join.',
+      'The expressive wrist-and-finger blooming motion is called Floreo.',
+    ],
     rhythmMeter: '3/4 Compás (counted in 6s)',
     defaultBpm: 126,
     difficulty: 'Intermediate',
@@ -1203,6 +1287,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Embroidered Celtic stepdance dress or kilt, white poodle socks, and soft ghillies (or hard shoes for rhythm).',
     instruments: ['Fiddle', 'Tin Whistle', 'Bodhrán (frame drum)', 'Uilleann Pipes'],
+    culturalImportance:
+      'Preserves Celtic musical heritage and village Céilí social traditions across Ireland and the global Irish diaspora.',
+    interestingFacts: [
+      '18th-century traveling Irish dancing masters sometimes taught steps on top of wooden half-doors or tabletops so crowds could hear the rhythm.',
+      'Keeping the upper body and arms completely still draws full visual focus to the lightning-fast footwork.',
+      'Soft-shoe Reels use leather ghillies, while hard-shoe dances use fiberglass tips for percussive taps.',
+    ],
     rhythmMeter: '4/4 Reel Time',
     defaultBpm: 116,
     difficulty: 'Intermediate',
@@ -1309,6 +1400,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
       'Rooted in Bantu traditions brought by enslaved Africans to Bahia, Samba de Roda is the direct ancestor of Rio’s Carnival Samba and was proclaimed a UNESCO Masterpiece of Oral and Intangible Heritage.',
     traditionalAttire: 'Flowing white lace skirts (Baiana), headwraps (Torço), and beaded necklaces.',
     instruments: ['Pandeiro (tambourine)', 'Atabaque (conga drum)', 'Berimbau', 'Prato e Faca (plate & knife)'],
+    culturalImportance:
+      'Celebrates Afro-Brazilian heritage, community solidarity, and musical improvisation in Bahia as a UNESCO-recognized living tradition.',
+    interestingFacts: [
+      'Musicians famously play a porcelain plate and kitchen knife (Prato e Faca) as a crisp percussion instrument.',
+      'The "Umbigada" gesture invites the next dancer into the center of the circle.',
+      'Samba de Roda is the direct historical ancestor of Rio de Janeiro’s Carnival Samba.',
+    ],
     rhythmMeter: '2/4 Syncopated Groove',
     defaultBpm: 108,
     difficulty: 'Intermediate',
@@ -1417,6 +1515,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
     traditionalAttire:
       'Embroidered linen shirt (Košulja), Jelek vest, pleated wool skirt or breeches, and curled-toe Opanci leather shoes.',
     instruments: ['Accordion (Harmonika)', 'Frula (wooden flute)', 'Tamburica', 'Tapan (bass drum)'],
+    culturalImportance:
+      'Embodies Serbian and Balkan community unity at weddings and village feasts, recognized by UNESCO as Intangible Cultural Heritage.',
+    interestingFacts: [
+      'The word "Kolo" literally means "wheel" or "circle," symbolizing unbroken community bonds.',
+      'Dancers link hands in a relaxed V-hold or hold each other’s belts so the entire circle pulses as one.',
+      'The lead dancer (Kolovođa) guides the direction and tempo changes of the chain.',
+    ],
     rhythmMeter: '2/4 & 6-Step Phrase',
     defaultBpm: 124,
     difficulty: 'Beginner',
@@ -1517,6 +1622,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
       'Preserved through hālau hula (schools) led by kumu hula (master teachers), Hula Kahiko honors volcanic landscapes, ocean swells, and ancestral stories.',
     traditionalAttire: 'Pāʻū skirt, Kīhei shoulder wrap, and fresh botanical lei (fern, maile, or kukui nut).',
     instruments: ['Ipu Heke (double gourd drum)', 'Pahu (shark-skin drum)', 'ʻUlīʻulī (feathered gourd rattle)'],
+    culturalImportance:
+      'Serves as a living oral archive of Hawaiian genealogy, volcanic landscapes, ocean navigation, and sacred reverence for nature.',
+    interestingFacts: [
+      'Every hand gesture in Hula carries specific poetic meaning—depicting rain, mountains, flowers, or ocean waves.',
+      'Dancers keep their head completely level while knees bend deeply ("ʻai"), creating natural hip motion.',
+      'Traditional hālau hula schools honor strict protocols and chants (Oli) before stepping onto the dance floor.',
+    ],
     rhythmMeter: '4/4 Steady Chant Pulse',
     defaultBpm: 88,
     difficulty: 'Beginner',
@@ -1624,6 +1736,13 @@ export const FOLK_DANCE_CATALOG: FolkDance[] = [
       'Born in Naples and across southern Italy, Tarantella blends lively village celebrations with dramatic tambourine rhythms that gradually accelerate to a thrilling finale.',
     traditionalAttire: 'Laced bodice (Corpetto), full gathered skirt, white ruffled blouse, and red ribboned Tamburello.',
     instruments: ['Tamburello (frame tambourine)', 'Mandolin', 'Accordion', 'Castagnette'],
+    culturalImportance:
+      'Celebrates southern Italian village joy, courtship storytelling, and vibrant Mediterranean folk music.',
+    interestingFacts: [
+      'The dance accelerates gradually in brisk 6/8 time, challenging dancers to keep up with the Tamburello.',
+      'Southern Italian legends linked its energetic spinning to shaking off melancholy or spider bites.',
+      'Dancers often snap fingers or shake red-ribboned tambourines overhead on downbeats.',
+    ],
     rhythmMeter: '6/8 Compound Gallop',
     defaultBpm: 132,
     difficulty: 'Intermediate',

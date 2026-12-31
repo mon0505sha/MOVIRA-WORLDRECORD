@@ -1,5 +1,21 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Bookmark, Check, Film, Gauge, Music, Play, PlusCircle, Signal } from 'lucide-react';
+import {
+  ArrowLeft,
+  Bookmark,
+  Check,
+  Film,
+  Gauge,
+  Globe2,
+  History,
+  Lightbulb,
+  MapPin,
+  Music,
+  Play,
+  PlusCircle,
+  Shirt,
+  Signal,
+  Sparkles,
+} from 'lucide-react';
 import { VideoPlayerModal } from '../components/MediaViewerModal';
 import { POPULAR_FOLK_VIDEOS } from '../data/mediaCatalog';
 import type { FolkDance } from '../models/danceModels';
@@ -30,7 +46,6 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
   const [notes, setNotes] = useState('');
 
   const matchingVideo = POPULAR_FOLK_VIDEOS.find((v) => v.danceId === dance.id);
-
   const progress = computeDanceProgress(dance, completedStepIds);
   const completedCount = dance.steps.filter((s) => completedStepIds.includes(s.id)).length;
   const nextStepIndex = Math.max(
@@ -92,13 +107,13 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
         </div>
 
         <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.88 }}>
-          {dance.origin}, {dance.country}
+          {dance.region} • {dance.origin}, {dance.country}
         </div>
         <h1 style={{ margin: '4px 0 6px', fontSize: 28, fontWeight: 900 }}>{dance.name}</h1>
         <p style={{ margin: 0, fontSize: 14, opacity: 0.9, lineHeight: 1.4 }}>{dance.tagline}</p>
       </div>
 
-      <div style={{ padding: '18px 18px 24px' }}>
+      <div style={{ padding: '18px 18px 28px' }}>
         {/* Progress & Actions */}
         <div className="card" style={{ padding: 16, marginBottom: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -113,7 +128,7 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
               style={{ width: `${Math.round(progress * 100)}%`, background: dance.accentColor }}
             />
           </div>
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn btn-primary"
@@ -141,8 +156,11 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
           </div>
         </div>
 
-        {/* Quick Facts */}
+        {/* Origin & Rhythm Facts */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+          <span className="chip" style={{ cursor: 'default' }}>
+            <MapPin size={13} /> {dance.origin}, {dance.country}
+          </span>
           <span className="chip" style={{ cursor: 'default' }}>
             <Music size={13} /> {dance.rhythmMeter}
           </span>
@@ -162,7 +180,7 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
             return (
               <div
                 key={step.id}
-                className="card"
+                className="card card-interactive"
                 onClick={() => onStartLesson(index)}
                 style={{
                   padding: '12px 14px',
@@ -199,24 +217,74 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
           })}
         </div>
 
-        {/* Cultural Context */}
-        <h2 style={{ margin: '0 0 10px', fontSize: 18, fontWeight: 900 }}>Cultural Context & Heritage</h2>
-        <div className="card" style={{ padding: 16 }}>
-          <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.5 }}>{dance.description}</p>
-          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>Origins & History</div>
-          <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+        {/* Dance History & Origin */}
+        <h2 style={{ margin: '0 0 10px', fontSize: 18, fontWeight: 900 }}>History & Origin</h2>
+        <div className="card" style={{ padding: 16, marginBottom: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 14, marginBottom: 6 }}>
+            <History size={16} color={dance.accentColor} /> Dance History
+          </div>
+          <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.5 }}>{dance.description}</p>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
             {dance.culturalHistory}
           </p>
-          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>Traditional Attire</div>
-          <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-            {dance.traditionalAttire}
+        </div>
+
+        {/* Costumes & Instruments */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12, marginBottom: 14 }}>
+          <div className="card" style={{ padding: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 14, marginBottom: 6 }}>
+              <Shirt size={16} color={dance.accentColor} /> Costumes & Traditional Attire
+            </div>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              {dance.traditionalAttire}
+            </p>
+          </div>
+
+          <div className="card" style={{ padding: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 14, marginBottom: 8 }}>
+              <Music size={16} color={dance.accentColor} /> Traditional Instruments
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {dance.instruments.map((inst) => (
+                <span key={inst} className="chip" style={{ cursor: 'default' }}>
+                  {inst}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Cultural Importance */}
+        <div className="card" style={{ padding: 16, marginBottom: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 14, marginBottom: 6 }}>
+            <Globe2 size={16} color={dance.accentColor} /> Cultural Importance
+          </div>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+            {dance.culturalImportance}
           </p>
-          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 8 }}>Live Instruments</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {dance.instruments.map((inst) => (
-              <span key={inst} className="chip" style={{ cursor: 'default' }}>
-                {inst}
-              </span>
+        </div>
+
+        {/* Interesting Facts */}
+        <div className="card" style={{ padding: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 14, marginBottom: 10 }}>
+            <Sparkles size={16} color={dance.accentColor} /> Interesting Facts
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {dance.interestingFacts.map((fact) => (
+              <div
+                key={fact}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 10,
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  background: 'var(--surface-alt)',
+                }}
+              >
+                <Lightbulb size={15} color={dance.accentColor} style={{ marginTop: 2, flexShrink: 0 }} />
+                <span style={{ fontSize: 13, lineHeight: 1.45 }}>{fact}</span>
+              </div>
             ))}
           </div>
         </div>

@@ -43,6 +43,8 @@ export interface FolkDance {
   culturalHistory: string;
   traditionalAttire: string;
   instruments: string[];
+  culturalImportance: string;
+  interestingFacts: string[];
   rhythmMeter: string;
   defaultBpm: number;
   difficulty: DifficultyLevel;

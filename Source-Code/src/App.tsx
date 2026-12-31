@@ -1,0 +1,265 @@
+import React, { useEffect, useState } from 'react';
+import { BarChart3, Compass, Home, Music } from 'lucide-react';
+import { FOLK_DANCE_CATALOG } from './data/folkDanceCatalog';
+import type { DanceRegion, FolkDance, ThemePreference } from './models/danceModels';
+import { DanceDetailPage } from './pages/DanceDetailPage';
+import { ExplorePage } from './pages/ExplorePage';
+import { HomePage } from './pages/HomePage';
+import { LessonPlayerPage } from './pages/LessonPlayerPage';
+import { PracticeStudioPage } from './pages/PracticeStudioPage';
+import { ProgressPage } from './pages/ProgressPage';
+import {
+  clearPersistedProgress,
+  computeStreakDays,
+  computeTotalPracticeMinutes,
+  computeTotalXp,
+  loadInitialState,
+  persistState,
+  type MoviraStateSnapshot,
+} from './state/moviraStore';
+
+type ActiveTab = 'home' | 'explore' | 'practice' | 'progress';
+
+type OverlayRoute =
+  | { kind: 'none' }
+  | { kind: 'detail'; danceId: string }
+  | { kind: 'lesson'; danceId: string; stepIndex: number };
+
+export const App: React.FC = () => {
+  const [state, setState] = useState<MoviraStateSnapshot>(() => loadInitialState());
+  const [activeTab, setActiveTab] = useState<ActiveTab>('home');
+  const [exploreRegion, setExploreRegion] = useState<DanceRegion | null>(null);
+  const [overlay, setOverlay] = useState<OverlayRoute>({ kind: 'none' });
+
+  useEffect(() => {
+    persistState(state);
+  }, [state]);
+
+  useEffect(() => {
+    const applyTheme = () => {
+      const prefersDark =
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark =
+        state.themePreference === 'dark' || (state.themePreference === 'system' && prefersDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    };
+    applyTheme();
+  }, [state.themePreference]);
+
+  const continueDance =
+    FOLK_DANCE_CATALOG.find((d) => d.id === state.lastDanceId) ?? FOLK_DANCE_CATALOG[0];
+  const totalMinutes = computeTotalPracticeMinutes(state.practiceLogs);
+  const totalXp = computeTotalXp(state.completedStepIds.length, totalMinutes, state.quizBestScore);
+  const streakDays = computeStreakDays(state.practiceLogs);
+
+  const openDance = (dance: FolkDance) => {
+    setState((prev) => ({ ...prev, lastDanceId: dance.id }));
+    setOverlay({ kind: 'detail', danceId: dance.id });
+  };
+
+  const resumeLesson = (dance: FolkDance) => {
+    const nextIdx = dance.steps.findIndex((s) => !state.completedStepIds.includes(s.id));
+    setState((prev) => ({ ...prev, lastDanceId: dance.id }));
+    setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex: nextIdx >= 0 ? nextIdx : 0 });
+  };
+
+  const toggleBookmark = (danceId: string) => {
+    setState((prev) => {
+      const exists = prev.bookmarkedDanceIds.includes(danceId);
+      return {
+        ...prev,
+        bookmarkedDanceIds: exists
+          ? prev.bookmarkedDanceIds.filter((id) => id !== danceId)
+          : [...prev.bookmarkedDanceIds, danceId],
+      };
+    });
+  };
+
+  const toggleStepMastered = (stepId: string, danceId: string) => {
+    setState((prev) => {
+      const exists = prev.completedStepIds.includes(stepId);
+      return {
+        ...prev,
+        lastDanceId: danceId,
+        completedStepIds: exists
+          ? prev.completedStepIds.filter((id) => id !== stepId)
+          : [...prev.completedStepIds, stepId],
+      };
+    });
+  };
+
+  const logPractice = (danceId: string, danceName: string, minutes: number, notes: string) => {
+    setState((prev) => ({
+      ...prev,
+      lastDanceId: danceId,
+      practiceLogs: [
+        {
+          id: `${Date.now()}`,
+          danceId,
+          danceName,
+          minutes,
+          notes: notes.trim(),
+          timestamp: new Date().toISOString(),
+        },
+        ...prev.practiceLogs,
+      ],
+    }));
+  };
+
+  const handleReset = () => {
+    clearPersistedProgress();
+    setState((prev) => ({
+      ...prev,
+      completedStepIds: [],
+      bookmarkedDanceIds: [],
+      practiceLogs: [],
+      lastDanceId: null,
+      quizBestScore: 0,
+    }));
+  };
+
+  const renderContent = () => {
+    if (overlay.kind === 'lesson') {
+      const dance = FOLK_DANCE_CATALOG.find((d) => d.id === overlay.danceId) ?? FOLK_DANCE_CATALOG[0];
+      return (
+        <LessonPlayerPage
+          dance={dance}
+          initialStepIndex={overlay.stepIndex}
+          completedStepIds={state.completedStepIds}
+          onBack={() => setOverlay({ kind: 'detail', danceId: dance.id })}
+          onToggleMastered={(stepId) => toggleStepMastered(stepId, dance.id)}
+        />
+      );
+    }
+
+    if (overlay.kind === 'detail') {
+      const dance = FOLK_DANCE_CATALOG.find((d) => d.id === overlay.danceId) ?? FOLK_DANCE_CATALOG[0];
+      return (
+        <DanceDetailPage
+          dance={dance}
+          completedStepIds={state.completedStepIds}
+          isBookmarked={state.bookmarkedDanceIds.includes(dance.id)}
+          onBack={() => setOverlay({ kind: 'none' })}
+          onToggleBookmark={() => toggleBookmark(dance.id)}
+          onStartLesson={(stepIndex) =>
+            setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex })
+          }
+          onLogPractice={(minutes, notes) => logPractice(dance.id, dance.name, minutes, notes)}
+        />
+      );
+    }
+
+    switch (activeTab) {
+      case 'home':
+        return (
+          <HomePage
+            completedStepIds={state.completedStepIds}
+            totalXp={totalXp}
+            streakDays={streakDays}
+            totalPracticeMinutes={totalMinutes}
+            quizBestScore={state.quizBestScore}
+            continueDance={continueDance}
+            onOpenDance={openDance}
+            onResumeLesson={resumeLesson}
+            onExploreRegion={(region) => {
+              setExploreRegion(region);
+              setActiveTab('explore');
+            }}
+            onOpenPractice={() => setActiveTab('practice')}
+          />
+        );
+      case 'explore':
+        return (
+          <ExplorePage
+            completedStepIds={state.completedStepIds}
+            bookmarkedDanceIds={state.bookmarkedDanceIds}
+            initialRegion={exploreRegion}
+            onToggleBookmark={toggleBookmark}
+            onOpenDance={openDance}
+          />
+        );
+      case 'practice':
+        return (
+          <PracticeStudioPage
+            quizBestScore={state.quizBestScore}
+            onRecordQuizScore={(score) =>
+              setState((prev) => ({
+                ...prev,
+                quizBestScore: Math.max(prev.quizBestScore, score),
+              }))
+            }
+            onLogPractice={logPractice}
+          />
+        );
+      case 'progress':
+        return (
+          <ProgressPage
+            completedStepIds={state.completedStepIds}
+            bookmarkedDanceIds={state.bookmarkedDanceIds}
+            practiceLogs={state.practiceLogs}
+            totalXp={totalXp}
+            totalPracticeMinutes={totalMinutes}
+            themePreference={state.themePreference}
+            onChangeTheme={(pref: ThemePreference) =>
+              setState((prev) => ({ ...prev, themePreference: pref }))
+            }
+            onOpenDance={openDance}
+            onResetProgress={handleReset}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="app-shell">
+      {renderContent()}
+
+      {overlay.kind === 'none' && (
+        <nav className="bottom-nav" aria-label="Primary navigation">
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
+            onClick={() => setActiveTab('home')}
+          >
+            <span className="nav-pill">
+              <Home size={19} />
+            </span>
+            Home
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'explore' ? 'active' : ''}`}
+            onClick={() => setActiveTab('explore')}
+          >
+            <span className="nav-pill">
+              <Compass size={19} />
+            </span>
+            Explore
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'practice' ? 'active' : ''}`}
+            onClick={() => setActiveTab('practice')}
+          >
+            <span className="nav-pill">
+              <Music size={19} />
+            </span>
+            Practice
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'progress' ? 'active' : ''}`}
+            onClick={() => setActiveTab('progress')}
+          >
+            <span className="nav-pill">
+              <BarChart3 size={19} />
+            </span>
+            Progress
+          </button>
+        </nav>
+      )}
+    </div>
+  );
+};

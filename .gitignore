@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+Source-Code/node_modules/
+Source-Code/dist/
+Source-Code/tsconfig.tsbuildinfo
+Source-Code/android/.gradle/
+Source-Code/android/build/
+Source-Code/android/app/build/
+android/local.properties

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Award, CalendarPlus, CheckCircle2, HelpCircle, RefreshCw, Save, XCircle } from 'lucide-react';
+import { FolkMusicLibraryCard } from '../components/FolkMusicLibraryCard';
 import { RhythmMetronomeCard } from '../components/RhythmMetronomeCard';
 import { FOLK_DANCE_CATALOG, FOLK_QUIZ_QUESTIONS } from '../data/folkDanceCatalog';
 import type { QuizCategory } from '../models/danceModels';
@@ -277,6 +278,9 @@ export const PracticeStudioPage: React.FC<PracticeStudioPageProps> = ({
 
       {/* Live Metronome */}
       <RhythmMetronomeCard />
+
+      {/* Traditional Folk Music Library */}
+      <FolkMusicLibraryCard />
 
       {/* Quick Practice Logger */}
       <div className="card" style={{ padding: 18, marginTop: 16 }}>

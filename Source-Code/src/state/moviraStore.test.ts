@@ -11,9 +11,9 @@ import {
 } from './moviraStore';
 
 describe('Movira Folk Dance Catalog & Progress Store', () => {
-  it('provides 17 authentic folk & classical dances and 12 quiz questions', () => {
+  it('provides 17 authentic folk & classical dances and 15 quiz questions', () => {
     expect(FOLK_DANCE_CATALOG.length).toBe(17);
-    expect(FOLK_QUIZ_QUESTIONS.length).toBe(12);
+    expect(FOLK_QUIZ_QUESTIONS.length).toBe(15);
     expect(computeTotalSteps()).toBeGreaterThanOrEqual(30);
   });
 

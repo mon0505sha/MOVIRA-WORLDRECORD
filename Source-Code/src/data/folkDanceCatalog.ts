@@ -2031,6 +2031,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q1',
     danceId: 'bhangra',
+    category: 'Indian Folk',
     question: 'Which double-headed drum provides the driving 8-beat Chaal rhythm in Bhangra?',
     options: ['Tabla', 'Dhol', 'Cajón', 'Bodhrán'],
     correctIndex: 1,
@@ -2039,6 +2040,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q2',
     danceId: 'garba',
+    category: 'Indian Folk',
     question: 'In which direction do Garba dancers traditionally travel around the central lamp?',
     options: ['Clockwise', 'Counter-clockwise', 'In straight lines', 'Backwards only'],
     correctIndex: 1,
@@ -2047,6 +2049,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q3',
     danceId: 'sevillanas',
+    category: 'World Folk & Rhythms',
     question: 'What is the Flamenco term for the graceful wrist-and-finger blooming motion?',
     options: ['Zapateado', 'Compás', 'Floreo', 'Palmas'],
     correctIndex: 2,
@@ -2055,6 +2058,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q4',
     danceId: 'irish_reel',
+    category: 'World Folk & Rhythms',
     question: 'How should the arms be positioned during traditional Irish Stepdance?',
     options: [
       'Swinging freely at shoulder height',
@@ -2068,6 +2072,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q5',
     danceId: 'samba_roda',
+    category: 'World Folk & Rhythms',
     question: 'In which Brazilian state did Samba de Roda originate?',
     options: ['São Paulo', 'Amazonas', 'Bahia', 'Minas Gerais'],
     correctIndex: 2,
@@ -2076,6 +2081,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q6',
     danceId: 'kolo',
+    category: 'World Folk & Rhythms',
     question: 'What does the word "Kolo" literally mean in Serbian?',
     options: ['Harvest', 'Wheel / Circle', 'Drumbeat', 'Footstep'],
     correctIndex: 1,
@@ -2084,6 +2090,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q7',
     danceId: 'hula_kahiko',
+    category: 'World Folk & Rhythms',
     question: 'In Hula Kahiko, what creates the natural hip sway during the Kāholo step?',
     options: [
       'Twisting the shoulders sharply',
@@ -2097,6 +2104,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q8',
     danceId: 'tarantella',
+    category: 'World Folk & Rhythms',
     question: 'Which musical meter gives the Tarantella Napoletana its galloping skip feel?',
     options: ['6/8 compound meter', '5/4 irregular meter', '2/2 march time', '7/8 Balkan meter'],
     correctIndex: 0,
@@ -2105,6 +2113,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q9',
     danceId: 'bharathanatyam',
+    category: 'Tamil Folk & Classical',
     question: 'What is the name of the foundational half-seated diamond stance in Bharathanatyam?',
     options: ['Araimandi', 'Chaal', 'Miudinho', 'Kāholo'],
     correctIndex: 0,
@@ -2113,6 +2122,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q10',
     danceId: 'karagattam',
+    category: 'Tamil Folk & Classical',
     question: 'What signature prop do Karagattam dancers balance on their heads while dancing?',
     options: ['Wooden sticks', 'A flower-crowned brass/clay pot', 'A hand kerchief', 'A tambourine'],
     correctIndex: 1,
@@ -2121,6 +2131,7 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q11',
     danceId: 'kolattam',
+    category: 'Tamil Folk & Classical',
     question: 'Which folk dance uses lacquered wooden sticks struck in rhythmic circle patterns?',
     options: ['Kummi', 'Kolattam', 'Mayilattam', 'Ghoomar'],
     correctIndex: 1,
@@ -2129,9 +2140,37 @@ export const FOLK_QUIZ_QUESTIONS: FolkQuizQuestion[] = [
   {
     id: 'q12',
     danceId: 'oyilattam',
+    category: 'Tamil Folk & Classical',
     question: 'What colourful accessory do Oyilattam dancers wave in synchronized parallel rows?',
     options: ['Hand kerchief (Thundu)', 'Peacock feathers', 'Brass pot', 'Bamboo flute'],
     correctIndex: 0,
     explanation: 'Oyilattam dancers hold a colourful hand kerchief (Thundu) and wear Salangai ankle bells while stepping in unison.',
+  },
+  {
+    id: 'q13',
+    danceId: 'mayilattam',
+    category: 'Tamil Folk & Classical',
+    question: 'What are the tall wooden stilts used in advanced Mayilattam performances called?',
+    options: ['Salangai', 'Kattai', 'Thavil', 'Pambai'],
+    correctIndex: 1,
+    explanation: 'Advanced Mayilattam performers balance atop tall wooden stilts called Kattai while mimicking a peacock’s strut.',
+  },
+  {
+    id: 'q14',
+    danceId: 'lavani',
+    category: 'Indian Folk',
+    question: 'Which nine-yard silk sari drape allows Lavani dancers brisk footwork and deep knee bends?',
+    options: ['Chaniya Choli', 'Nauvari Sari', 'Mekhela Chador', 'Pavadai Thavani'],
+    correctIndex: 1,
+    explanation: 'Lavani dancers wear the traditional nine-yard Nauvari sari draped in dhoti style for freedom of movement.',
+  },
+  {
+    id: 'q15',
+    danceId: 'bihu',
+    category: 'Indian Folk',
+    question: 'Which Assamese wind instrument is handcrafted from a water buffalo horn for Bihu?',
+    options: ['Pepa', 'Shehnai', 'Algoza', 'Frula'],
+    correctIndex: 0,
+    explanation: 'The Pepa is a traditional Assamese horn-pipe made from a water buffalo horn and bamboo reed.',
   },
 ];

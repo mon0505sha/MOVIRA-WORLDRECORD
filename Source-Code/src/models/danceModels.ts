@@ -62,9 +62,12 @@ export interface PracticeLogEntry {
   timestamp: string;
 }
 
+export type QuizCategory = 'Tamil Folk & Classical' | 'Indian Folk' | 'World Folk & Rhythms';
+
 export interface FolkQuizQuestion {
   id: string;
   danceId: string;
+  category: QuizCategory;
   question: string;
   options: string[];
   correctIndex: number;

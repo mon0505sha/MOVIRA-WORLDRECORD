@@ -162,6 +162,7 @@ export const App: React.FC = () => {
         return (
           <HomePage
             completedStepIds={state.completedStepIds}
+            practiceLogs={state.practiceLogs}
             totalXp={totalXp}
             streakDays={streakDays}
             totalPracticeMinutes={totalMinutes}
@@ -174,6 +175,7 @@ export const App: React.FC = () => {
               setActiveTab('explore');
             }}
             onOpenPractice={() => setActiveTab('practice')}
+            onOpenProgress={() => setActiveTab('progress')}
           />
         );
       case 'explore':

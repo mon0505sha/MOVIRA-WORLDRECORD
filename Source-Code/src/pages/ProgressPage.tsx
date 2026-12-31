@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { PhotoLightboxModal, VideoPlayerModal } from '../components/MediaViewerModal';
 import { MiniAiMentor } from '../components/MiniAiMentor';
+import { ProgressChartsCard } from '../components/ProgressChartsCard';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import {
   FOLK_PHOTO_GALLERY,
@@ -174,7 +175,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
       </div>
 
       {/* Overall Mastery Card */}
-      <div className="card" style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 18, marginBottom: 20 }}>
+      <div className="card" style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 18, marginBottom: 16 }}>
         <div
           style={{
             width: 72,
@@ -210,6 +211,9 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Interactive Progress Charts */}
+      <ProgressChartsCard completedStepIds={completedStepIds} practiceLogs={practiceLogs} />
 
       {/* Mini-AI Folk Dance Mentor */}
       <MiniAiMentor onOpenDance={onOpenDance} />

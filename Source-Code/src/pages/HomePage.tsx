@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Award,
   BarChart3,
@@ -37,6 +37,7 @@ interface HomePageProps {
   onResumeLesson: (dance: FolkDance) => void;
   onExploreRegion: (region: DanceRegion | null) => void;
   onOpenPractice: () => void;
+  onOpenVideos: () => void;
   onOpenProgress: () => void;
 }
 
@@ -52,11 +53,11 @@ export const HomePage: React.FC<HomePageProps> = ({
   onResumeLesson,
   onExploreRegion,
   onOpenPractice,
+  onOpenVideos,
   onOpenProgress,
 }) => {
   const [activeVideo, setActiveVideo] = useState<FolkVideoItem | null>(null);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
-  const videosSectionRef = useRef<HTMLDivElement | null>(null);
 
   const totalSteps = FOLK_DANCE_CATALOG.reduce((s, d) => s + d.steps.length, 0);
   const continueProgress = computeDanceProgress(continueDance, completedStepIds);
@@ -207,7 +208,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           icon={<Film size={18} color="#D96B27" />}
           label="Videos"
           bg="rgba(217, 107, 39, 0.14)"
-          onClick={() => videosSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          onClick={onOpenVideos}
         />
         <QuickNavTile
           icon={<Music size={18} color="var(--tertiary)" />}
@@ -305,10 +306,16 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* Popular Folk Dance Videos (Playable In-App) */}
-      <div ref={videosSectionRef} style={{ marginBottom: 22 }}>
+      <div style={{ marginBottom: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Popular Dance Videos</h2>
-          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)' }}>Watch in Movira</span>
+          <button
+            type="button"
+            onClick={onOpenVideos}
+            style={{ background: 'none', border: 'none', color: 'var(--primary)', fontWeight: 700, cursor: 'pointer', fontSize: 12 }}
+          >
+            All Videos
+          </button>
         </div>
         <div className="h-scroll">
           {POPULAR_FOLK_VIDEOS.map((vid) => (

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, Compass, Home, Music } from 'lucide-react';
+import { BarChart3, Compass, Film, Home, Music } from 'lucide-react';
 import { SplashScreen } from './components/SplashScreen';
 import { FOLK_DANCE_CATALOG } from './data/folkDanceCatalog';
 import type { DanceRegion, FolkDance, ThemePreference } from './models/danceModels';
@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 import { LessonPlayerPage } from './pages/LessonPlayerPage';
 import { PracticeStudioPage } from './pages/PracticeStudioPage';
 import { ProgressPage } from './pages/ProgressPage';
+import { VideoLibraryPage } from './pages/VideoLibraryPage';
 import { clearActiveSession, loadActiveSession, type AuthUser } from './state/authStore';
 import {
   clearPersistedProgress,
@@ -21,7 +22,7 @@ import {
   type MoviraStateSnapshot,
 } from './state/moviraStore';
 
-type ActiveTab = 'home' | 'explore' | 'practice' | 'progress';
+type ActiveTab = 'home' | 'explore' | 'videos' | 'practice' | 'progress';
 
 type OverlayRoute =
   | { kind: 'none' }
@@ -175,6 +176,7 @@ export const App: React.FC = () => {
               setActiveTab('explore');
             }}
             onOpenPractice={() => setActiveTab('practice')}
+            onOpenVideos={() => setActiveTab('videos')}
             onOpenProgress={() => setActiveTab('progress')}
           />
         );
@@ -188,6 +190,8 @@ export const App: React.FC = () => {
             onOpenDance={openDance}
           />
         );
+      case 'videos':
+        return <VideoLibraryPage onOpenDanceLesson={resumeLesson} />;
       case 'practice':
         return (
           <PracticeStudioPage
@@ -264,6 +268,16 @@ export const App: React.FC = () => {
                   <Compass size={19} />
                 </span>
                 Explore
+              </button>
+              <button
+                type="button"
+                className={`nav-item ${activeTab === 'videos' ? 'active' : ''}`}
+                onClick={() => setActiveTab('videos')}
+              >
+                <span className="nav-pill">
+                  <Film size={19} />
+                </span>
+                Videos
               </button>
               <button
                 type="button"

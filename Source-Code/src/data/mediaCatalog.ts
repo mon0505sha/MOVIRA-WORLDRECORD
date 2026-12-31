@@ -1,6 +1,11 @@
+export type VideoCategory = 'Tamil Folk & Classical' | 'North & West Indian' | 'World Folk';
+
 export interface FolkVideoItem {
   id: string;
   youtubeId: string;
+  thumbnailUrl: string;
+  category: VideoCategory;
+  level: 'Beginner' | 'Intermediate';
   title: string;
   danceId: string;
   danceName: string;
@@ -22,10 +27,15 @@ export interface FolkPhotoItem {
   imageSrc?: string;
 }
 
+const ytThumb = (id: string) => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+
 export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
   {
     id: 'vid_bharathanatyam',
     youtubeId: 'JWhA3ldZcyY',
+    thumbnailUrl: ytThumb('JWhA3ldZcyY'),
+    category: 'Tamil Folk & Classical',
+    level: 'Intermediate',
     title: 'Bharathanatyam: Tatta & Natta Adavu Fundamentals',
     danceId: 'bharathanatyam',
     danceName: 'Bharathanatyam',
@@ -39,6 +49,9 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
   {
     id: 'vid_karagattam',
     youtubeId: 'kY8g5N7V2mQ',
+    thumbnailUrl: ytThumb('kY8g5N7V2mQ'),
+    category: 'Tamil Folk & Classical',
+    level: 'Intermediate',
     title: 'Karagattam: Balance, Grace & Festival Turns',
     danceId: 'karagattam',
     danceName: 'Karagattam',
@@ -52,6 +65,9 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
   {
     id: 'vid_kummi',
     youtubeId: 'pL3x9R2M4nK',
+    thumbnailUrl: ytThumb('pL3x9R2M4nK'),
+    category: 'Tamil Folk & Classical',
+    level: 'Beginner',
     title: 'Kummi: Traditional Tamil Circle Clap Dance',
     danceId: 'kummi',
     danceName: 'Kummi',
@@ -65,6 +81,9 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
   {
     id: 'vid_kolattam',
     youtubeId: 'vN6t2W8Q5pL',
+    thumbnailUrl: ytThumb('vN6t2W8Q5pL'),
+    category: 'Tamil Folk & Classical',
+    level: 'Beginner',
     title: 'Kolattam: Rhythmic Stick Strikes & Pinnal Weave',
     danceId: 'kolattam',
     danceName: 'Kolattam',
@@ -78,6 +97,9 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
   {
     id: 'vid_oyilattam',
     youtubeId: 'rT4m9K1P8wX',
+    thumbnailUrl: ytThumb('rT4m9K1P8wX'),
+    category: 'Tamil Folk & Classical',
+    level: 'Beginner',
     title: 'Oyilattam: Dance of Grace & Kerchief Waves',
     danceId: 'oyilattam',
     danceName: 'Oyilattam',
@@ -91,6 +113,9 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
   {
     id: 'vid_mayilattam',
     youtubeId: 'wQ7n5M3V9zB',
+    thumbnailUrl: ytThumb('wQ7n5M3V9zB'),
+    category: 'Tamil Folk & Classical',
+    level: 'Intermediate',
     title: 'Mayilattam: Peacock Strut & Monsoon Plume Fan',
     danceId: 'mayilattam',
     danceName: 'Mayilattam',
@@ -102,47 +127,11 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
       'Regal peacock neck glides (Attami), winged arm framing, and joyful monsoon hops.',
   },
   {
-    id: 'vid_lavani',
-    youtubeId: 'zH2k8P4M6xR',
-    title: 'Lavani: Dholki Thumka & Expressive Abhinaya',
-    danceId: 'lavani',
-    danceName: 'Lavani',
-    region: 'Maharashtra, India',
-    duration: '5:40',
-    instructor: 'Pune Folk Studio',
-    accentColor: '#8E24AA',
-    description:
-      'Grounded heel accents, Nauvari poise, and expressive storytelling set to brisk Dholki beats.',
-  },
-  {
-    id: 'vid_ghoomar',
-    youtubeId: 'bC9m4K7T2vN',
-    title: 'Ghoomar: Royal Rajasthani Twirls & Wrist Waves',
-    danceId: 'ghoomar',
-    danceName: 'Ghoomar',
-    region: 'Rajasthan, India',
-    duration: '5:22',
-    instructor: 'Jaipur Heritage Collective',
-    accentColor: '#AD1457',
-    description:
-      'Graceful 360° Ghoomna pirouettes, skirt-flare timing, and delicate wrist ripples.',
-  },
-  {
-    id: 'vid_bihu',
-    youtubeId: 'tF5n8L3P6qW',
-    title: 'Bihu: Assamese Spring Sway & Dhol Groove',
-    danceId: 'bihu',
-    danceName: 'Bihu',
-    region: 'Assam, India',
-    duration: '5:15',
-    instructor: 'Brahmaputra Folk Circle',
-    accentColor: '#C62828',
-    description:
-      'Brisk Rongali Bihu footwork, open-palm wrist turns, and Pepa horn rhythm timing.',
-  },
-  {
     id: 'vid_bhangra_basics',
     youtubeId: '9Z8w8Q8xV3Q',
+    thumbnailUrl: ytThumb('9Z8w8Q8xV3Q'),
+    category: 'North & West Indian',
+    level: 'Beginner',
     title: 'Bhangra Basics: Master the 8-Beat Chaal',
     danceId: 'bhangra',
     danceName: 'Bhangra',
@@ -156,6 +145,9 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
   {
     id: 'vid_garba_trantaali',
     youtubeId: 'sW0yL4k5Q2M',
+    thumbnailUrl: ytThumb('sW0yL4k5Q2M'),
+    category: 'North & West Indian',
+    level: 'Beginner',
     title: 'Navratri Garba: Tran Taali & Dodhiyu Flow',
     danceId: 'garba',
     danceName: 'Garba',
@@ -165,6 +157,86 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
     accentColor: '#B83B2E',
     description:
       'Learn the three-clap circular Garba rhythm, graceful wrist turns, and effortless 1.5-step hops.',
+  },
+  {
+    id: 'vid_lavani',
+    youtubeId: 'zH2k8P4M6xR',
+    thumbnailUrl: ytThumb('zH2k8P4M6xR'),
+    category: 'North & West Indian',
+    level: 'Intermediate',
+    title: 'Lavani: Dholki Thumka & Expressive Abhinaya',
+    danceId: 'lavani',
+    danceName: 'Lavani',
+    region: 'Maharashtra, India',
+    duration: '5:40',
+    instructor: 'Pune Folk Studio',
+    accentColor: '#8E24AA',
+    description:
+      'Grounded heel accents, Nauvari poise, and expressive storytelling set to brisk Dholki beats.',
+  },
+  {
+    id: 'vid_ghoomar',
+    youtubeId: 'bC9m4K7T2vN',
+    thumbnailUrl: ytThumb('bC9m4K7T2vN'),
+    category: 'North & West Indian',
+    level: 'Beginner',
+    title: 'Ghoomar: Royal Rajasthani Twirls & Wrist Waves',
+    danceId: 'ghoomar',
+    danceName: 'Ghoomar',
+    region: 'Rajasthan, India',
+    duration: '5:22',
+    instructor: 'Jaipur Heritage Collective',
+    accentColor: '#AD1457',
+    description:
+      'Graceful 360° Ghoomna pirouettes, skirt-flare timing, and delicate wrist ripples.',
+  },
+  {
+    id: 'vid_bihu',
+    youtubeId: 'tF5n8L3P6qW',
+    thumbnailUrl: ytThumb('tF5n8L3P6qW'),
+    category: 'North & West Indian',
+    level: 'Beginner',
+    title: 'Bihu: Assamese Spring Sway & Dhol Groove',
+    danceId: 'bihu',
+    danceName: 'Bihu',
+    region: 'Assam, India',
+    duration: '5:15',
+    instructor: 'Brahmaputra Folk Circle',
+    accentColor: '#C62828',
+    description:
+      'Brisk Rongali Bihu footwork, open-palm wrist turns, and Pepa horn rhythm timing.',
+  },
+  {
+    id: 'vid_sevillanas',
+    youtubeId: 'k7J4x2P9L1A',
+    thumbnailUrl: ytThumb('k7J4x2P9L1A'),
+    category: 'World Folk',
+    level: 'Intermediate',
+    title: 'Flamenco Sevillanas: Floreo & Compás Guide',
+    danceId: 'sevillanas',
+    danceName: 'Flamenco Sevillanas',
+    region: 'Andalusia, Spain',
+    duration: '5:48',
+    instructor: 'Estudio Sevilla',
+    accentColor: '#9B1D20',
+    description:
+      'Master expressive finger-and-wrist blooming (Floreo) and upright Flamenco carriage in 3/4 compás.',
+  },
+  {
+    id: 'vid_hula',
+    youtubeId: 'm4N8p2R6T9Y',
+    thumbnailUrl: ytThumb('m4N8p2R6T9Y'),
+    category: 'World Folk',
+    level: 'Beginner',
+    title: 'Hula Kahiko: Kāholo Step & Nature Mudras',
+    danceId: 'hula_kahiko',
+    danceName: 'Hula Kahiko',
+    region: 'Hawaiʻi, USA',
+    duration: '5:12',
+    instructor: 'Hālau Kaʻōhi',
+    accentColor: '#2D6A4F',
+    description:
+      'Fluid side-to-side Kāholo footwork paired with traditional ocean, wind, and mountain hand storytelling.',
   },
 ];
 

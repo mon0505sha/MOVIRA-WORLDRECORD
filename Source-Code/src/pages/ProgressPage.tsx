@@ -1,20 +1,50 @@
 import React, { useState } from 'react';
-import { Bookmark, ChevronRight, LogOut, Moon, Music, Sun, Monitor, Trash2, UserCheck } from 'lucide-react';
+import {
+  Bookmark,
+  BookOpen,
+  ChevronRight,
+  Film,
+  Heart,
+  Image as ImageIcon,
+  LogOut,
+  Monitor,
+  Moon,
+  Music,
+  Sun,
+  Trash2,
+  UserCheck,
+} from 'lucide-react';
+import { PhotoLightboxModal, VideoPlayerModal } from '../components/MediaViewerModal';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
+import {
+  FOLK_PHOTO_GALLERY,
+  POPULAR_FOLK_VIDEOS,
+  type FolkVideoItem,
+} from '../data/mediaCatalog';
 import type { FolkDance, PracticeLogEntry, ThemePreference } from '../models/danceModels';
 import type { AuthUser } from '../state/authStore';
 import { computeDanceProgress, computeTotalSteps } from '../state/moviraStore';
+
+type FavTab = 'all' | 'dances' | 'tutorials' | 'videos' | 'images';
 
 interface ProgressPageProps {
   user: AuthUser | null;
   completedStepIds: string[];
   bookmarkedDanceIds: string[];
+  favoriteVideoIds: string[];
+  favoritePhotoIds: string[];
+  favoriteStepIds: string[];
   practiceLogs: PracticeLogEntry[];
   totalXp: number;
   totalPracticeMinutes: number;
   themePreference: ThemePreference;
   onChangeTheme: (pref: ThemePreference) => void;
   onOpenDance: (dance: FolkDance) => void;
+  onOpenLesson: (dance: FolkDance, stepIndex: number) => void;
+  onToggleBookmark: (danceId: string) => void;
+  onToggleFavoriteVideo: (videoId: string) => void;
+  onToggleFavoritePhoto: (photoId: string) => void;
+  onToggleFavoriteStep: (stepId: string) => void;
   onResetProgress: () => void;
   onSignOut: () => void;
 }
@@ -23,24 +53,46 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   user,
   completedStepIds,
   bookmarkedDanceIds,
+  favoriteVideoIds,
+  favoritePhotoIds,
+  favoriteStepIds,
   practiceLogs,
   totalXp,
   totalPracticeMinutes,
   themePreference,
   onChangeTheme,
   onOpenDance,
+  onOpenLesson,
+  onToggleBookmark,
+  onToggleFavoriteVideo,
+  onToggleFavoritePhoto,
+  onToggleFavoriteStep,
   onResetProgress,
   onSignOut,
 }) => {
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [favTab, setFavTab] = useState<FavTab>('all');
+  const [activeVideo, setActiveVideo] = useState<FolkVideoItem | null>(null);
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
 
   const totalSteps = computeTotalSteps();
   const overallPct = totalSteps === 0 ? 0 : Math.round((completedStepIds.length / totalSteps) * 100);
-  const bookmarkedDances = FOLK_DANCE_CATALOG.filter((d) => bookmarkedDanceIds.includes(d.id));
+
+  const favDances = FOLK_DANCE_CATALOG.filter((d) => bookmarkedDanceIds.includes(d.id));
+  const favVideos = POPULAR_FOLK_VIDEOS.filter((v) => favoriteVideoIds.includes(v.id));
+  const favPhotos = FOLK_PHOTO_GALLERY.filter((p) => favoritePhotoIds.includes(p.id));
+  const favTutorials = FOLK_DANCE_CATALOG.flatMap((d) =>
+    d.steps
+      .map((s, idx) => ({ dance: d, step: s, stepIndex: idx }))
+      .filter((item) => favoriteStepIds.includes(item.step.id)),
+  );
+
+  const totalFavs =
+    favDances.length + favVideos.length + favPhotos.length + favTutorials.length;
 
   return (
     <div className="page-scroll">
-      <h1 style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 900 }}>Your Progress</h1>
+      <h1 style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 900 }}>Favourites & Progress</h1>
 
       {/* Dancer Profile Card */}
       <div
@@ -84,7 +136,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
       </div>
 
       {/* Overall Mastery Card */}
-      <div className="card" style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 18, marginBottom: 18 }}>
+      <div className="card" style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 18, marginBottom: 20 }}>
         <div
           style={{
             width: 72,
@@ -121,50 +173,170 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
         </div>
       </div>
 
-      {/* Saved Traditions */}
-      <h2 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800 }}>Saved Traditions</h2>
-      {bookmarkedDances.length === 0 ? (
-        <div className="card" style={{ padding: 14, marginBottom: 18, fontSize: 13, color: 'var(--text-muted)' }}>
-          Bookmark any folk dance in Explore to keep it handy here.
+      {/* My Favourites Manager */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>My Favourites</h2>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>{totalFavs} saved</span>
+      </div>
+      <div className="h-scroll" style={{ marginBottom: 12 }}>
+        {(
+          [
+            { id: 'all', label: `All (${totalFavs})` },
+            { id: 'dances', label: `Dances (${favDances.length})` },
+            { id: 'tutorials', label: `Tutorials (${favTutorials.length})` },
+            { id: 'videos', label: `Videos (${favVideos.length})` },
+            { id: 'images', label: `Images (${favPhotos.length})` },
+          ] as { id: FavTab; label: string }[]
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`chip ${favTab === tab.id ? 'active' : ''}`}
+            onClick={() => setFavTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {totalFavs === 0 ? (
+        <div className="card" style={{ padding: 16, marginBottom: 20, fontSize: 13, color: 'var(--text-muted)' }}>
+          Tap the heart or bookmark icon on any Dance, Tutorial, Video, or Gallery Image to save it here.
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
-          {bookmarkedDances.map((dance) => (
-            <div
-              key={dance.id}
-              className="card"
-              onClick={() => onOpenDance(dance)}
-              style={{
-                padding: '12px 14px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                cursor: 'pointer',
-              }}
-            >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
+          {(favTab === 'all' || favTab === 'dances') &&
+            favDances.map((dance) => (
               <div
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: '50%',
-                  background: dance.accentColor,
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
+                key={`fav-d-${dance.id}`}
+                className="card"
+                onClick={() => onOpenDance(dance)}
+                style={{ padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
               >
-                <Bookmark size={16} fill="#ffffff" />
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: 14 }}>{dance.name}</div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                  {dance.origin}, {dance.country}
+                <div className="icon-badge" style={{ background: dance.accentColor, color: '#fff', boxShadow: 'none' }}>
+                  <Bookmark size={16} fill="#fff" />
                 </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 800, fontSize: 14 }}>{dance.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    Dance • {dance.origin}, {dance.country}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remove dance from favourites"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleBookmark(dance.id);
+                  }}
+                  style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', padding: 6 }}
+                >
+                  <Heart size={16} fill="currentColor" />
+                </button>
+                <ChevronRight size={17} color="var(--text-muted)" />
               </div>
-              <ChevronRight size={18} color="var(--text-muted)" />
-            </div>
-          ))}
+            ))}
+
+          {(favTab === 'all' || favTab === 'tutorials') &&
+            favTutorials.map(({ dance, step, stepIndex }) => (
+              <div
+                key={`fav-t-${step.id}`}
+                className="card"
+                onClick={() => onOpenLesson(dance, stepIndex)}
+                style={{ padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+              >
+                <div className="icon-badge" style={{ background: `${dance.accentColor}20`, color: dance.accentColor, boxShadow: 'none' }}>
+                  <BookOpen size={16} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 800, fontSize: 14 }}>{step.title}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    Tutorial • {dance.name} ({step.difficulty})
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remove tutorial from favourites"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleFavoriteStep(step.id);
+                  }}
+                  style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', padding: 6 }}
+                >
+                  <Heart size={16} fill="currentColor" />
+                </button>
+                <ChevronRight size={17} color="var(--text-muted)" />
+              </div>
+            ))}
+
+          {(favTab === 'all' || favTab === 'videos') &&
+            favVideos.map((vid) => (
+              <div
+                key={`fav-v-${vid.id}`}
+                className="card"
+                onClick={() => setActiveVideo(vid)}
+                style={{ padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+              >
+                <div className="icon-badge" style={{ background: `${vid.accentColor}20`, color: vid.accentColor, boxShadow: 'none' }}>
+                  <Film size={16} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 800, fontSize: 14 }}>{vid.title}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    Video • {vid.danceName} ({vid.duration})
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remove video from favourites"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleFavoriteVideo(vid.id);
+                  }}
+                  style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', padding: 6 }}
+                >
+                  <Heart size={16} fill="currentColor" />
+                </button>
+                <ChevronRight size={17} color="var(--text-muted)" />
+              </div>
+            ))}
+
+          {(favTab === 'all' || favTab === 'images') &&
+            favPhotos.map((photo) => {
+              const idx = FOLK_PHOTO_GALLERY.findIndex((p) => p.id === photo.id);
+              return (
+                <div
+                  key={`fav-p-${photo.id}`}
+                  className="card"
+                  onClick={() => setPhotoIndex(idx >= 0 ? idx : 0)}
+                  style={{ padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+                >
+                  <img
+                    src={photo.imageSrc}
+                    alt={photo.title}
+                    style={{ width: 42, height: 42, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+                  />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 800, fontSize: 14 }}>{photo.title}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                      Image • {photo.danceName}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Remove image from favourites"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleFavoritePhoto(photo.id);
+                    }}
+                    style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', padding: 6 }}
+                  >
+                    <Heart size={16} fill="currentColor" />
+                  </button>
+                  <ImageIcon size={16} color="var(--text-muted)" />
+                </div>
+              );
+            })}
         </div>
       )}
 
@@ -300,6 +472,25 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           </button>
         )}
       </div>
+
+      {activeVideo && (
+        <VideoPlayerModal
+          video={activeVideo}
+          isFavorite={favoriteVideoIds.includes(activeVideo.id)}
+          onToggleFavorite={onToggleFavoriteVideo}
+          onClose={() => setActiveVideo(null)}
+          onOpenDanceLesson={(dance) => onOpenLesson(dance, 0)}
+        />
+      )}
+      {photoIndex !== null && (
+        <PhotoLightboxModal
+          photos={FOLK_PHOTO_GALLERY}
+          initialIndex={photoIndex}
+          favoritePhotoIds={favoritePhotoIds}
+          onToggleFavoritePhoto={onToggleFavoritePhoto}
+          onClose={() => setPhotoIndex(null)}
+        />
+      )}
     </div>
   );
 };

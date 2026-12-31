@@ -19,6 +19,7 @@ import {
   computeTotalXp,
   loadInitialState,
   persistState,
+  toggleIdInList,
   type MoviraStateSnapshot,
 } from './state/moviraStore';
 
@@ -73,15 +74,31 @@ export const App: React.FC = () => {
   };
 
   const toggleBookmark = (danceId: string) => {
-    setState((prev) => {
-      const exists = prev.bookmarkedDanceIds.includes(danceId);
-      return {
-        ...prev,
-        bookmarkedDanceIds: exists
-          ? prev.bookmarkedDanceIds.filter((id) => id !== danceId)
-          : [...prev.bookmarkedDanceIds, danceId],
-      };
-    });
+    setState((prev) => ({
+      ...prev,
+      bookmarkedDanceIds: toggleIdInList(prev.bookmarkedDanceIds, danceId),
+    }));
+  };
+
+  const toggleFavoriteVideo = (videoId: string) => {
+    setState((prev) => ({
+      ...prev,
+      favoriteVideoIds: toggleIdInList(prev.favoriteVideoIds, videoId),
+    }));
+  };
+
+  const toggleFavoritePhoto = (photoId: string) => {
+    setState((prev) => ({
+      ...prev,
+      favoritePhotoIds: toggleIdInList(prev.favoritePhotoIds, photoId),
+    }));
+  };
+
+  const toggleFavoriteStep = (stepId: string) => {
+    setState((prev) => ({
+      ...prev,
+      favoriteStepIds: toggleIdInList(prev.favoriteStepIds, stepId),
+    }));
   };
 
   const toggleStepMastered = (stepId: string, danceId: string) => {
@@ -121,6 +138,9 @@ export const App: React.FC = () => {
       ...prev,
       completedStepIds: [],
       bookmarkedDanceIds: [],
+      favoriteVideoIds: [],
+      favoritePhotoIds: [],
+      favoriteStepIds: [],
       practiceLogs: [],
       lastDanceId: null,
       quizBestScore: 0,
@@ -135,8 +155,10 @@ export const App: React.FC = () => {
           dance={dance}
           initialStepIndex={overlay.stepIndex}
           completedStepIds={state.completedStepIds}
+          favoriteStepIds={state.favoriteStepIds}
           onBack={() => setOverlay({ kind: 'detail', danceId: dance.id })}
           onToggleMastered={(stepId) => toggleStepMastered(stepId, dance.id)}
+          onToggleFavoriteStep={toggleFavoriteStep}
         />
       );
     }
@@ -147,9 +169,13 @@ export const App: React.FC = () => {
         <DanceDetailPage
           dance={dance}
           completedStepIds={state.completedStepIds}
+          favoriteStepIds={state.favoriteStepIds}
+          favoriteVideoIds={state.favoriteVideoIds}
           isBookmarked={state.bookmarkedDanceIds.includes(dance.id)}
           onBack={() => setOverlay({ kind: 'none' })}
           onToggleBookmark={() => toggleBookmark(dance.id)}
+          onToggleFavoriteStep={toggleFavoriteStep}
+          onToggleFavoriteVideo={toggleFavoriteVideo}
           onStartLesson={(stepIndex) =>
             setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex })
           }
@@ -163,6 +189,8 @@ export const App: React.FC = () => {
         return (
           <HomePage
             completedStepIds={state.completedStepIds}
+            favoriteVideoIds={state.favoriteVideoIds}
+            favoritePhotoIds={state.favoritePhotoIds}
             practiceLogs={state.practiceLogs}
             totalXp={totalXp}
             streakDays={streakDays}
@@ -171,6 +199,8 @@ export const App: React.FC = () => {
             continueDance={continueDance}
             onOpenDance={openDance}
             onResumeLesson={resumeLesson}
+            onToggleFavoriteVideo={toggleFavoriteVideo}
+            onToggleFavoritePhoto={toggleFavoritePhoto}
             onExploreRegion={(region) => {
               setExploreRegion(region);
               setActiveTab('explore');
@@ -195,7 +225,13 @@ export const App: React.FC = () => {
           />
         );
       case 'videos':
-        return <VideoLibraryPage onOpenDanceLesson={resumeLesson} />;
+        return (
+          <VideoLibraryPage
+            favoriteVideoIds={state.favoriteVideoIds}
+            onToggleFavoriteVideo={toggleFavoriteVideo}
+            onOpenDanceLesson={resumeLesson}
+          />
+        );
       case 'practice':
         return (
           <PracticeStudioPage
@@ -215,6 +251,9 @@ export const App: React.FC = () => {
             user={user}
             completedStepIds={state.completedStepIds}
             bookmarkedDanceIds={state.bookmarkedDanceIds}
+            favoriteVideoIds={state.favoriteVideoIds}
+            favoritePhotoIds={state.favoritePhotoIds}
+            favoriteStepIds={state.favoriteStepIds}
             practiceLogs={state.practiceLogs}
             totalXp={totalXp}
             totalPracticeMinutes={totalMinutes}
@@ -223,6 +262,14 @@ export const App: React.FC = () => {
               setState((prev) => ({ ...prev, themePreference: pref }))
             }
             onOpenDance={openDance}
+            onOpenLesson={(dance, stepIndex) => {
+              setState((prev) => ({ ...prev, lastDanceId: dance.id }));
+              setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex });
+            }}
+            onToggleBookmark={toggleBookmark}
+            onToggleFavoriteVideo={toggleFavoriteVideo}
+            onToggleFavoritePhoto={toggleFavoritePhoto}
+            onToggleFavoriteStep={toggleFavoriteStep}
             onResetProgress={handleReset}
             onSignOut={() => {
               clearActiveSession();

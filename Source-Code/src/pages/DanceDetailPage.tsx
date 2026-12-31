@@ -6,6 +6,7 @@ import {
   Film,
   Gauge,
   Globe2,
+  Heart,
   History,
   Lightbulb,
   MapPin,
@@ -24,9 +25,13 @@ import { computeDanceProgress } from '../state/moviraStore';
 interface DanceDetailPageProps {
   dance: FolkDance;
   completedStepIds: string[];
+  favoriteStepIds: string[];
+  favoriteVideoIds: string[];
   isBookmarked: boolean;
   onBack: () => void;
   onToggleBookmark: () => void;
+  onToggleFavoriteStep: (stepId: string) => void;
+  onToggleFavoriteVideo: (videoId: string) => void;
   onStartLesson: (stepIndex: number) => void;
   onLogPractice: (minutes: number, notes: string) => void;
 }
@@ -34,9 +39,13 @@ interface DanceDetailPageProps {
 export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
   dance,
   completedStepIds,
+  favoriteStepIds,
+  favoriteVideoIds,
   isBookmarked,
   onBack,
   onToggleBookmark,
+  onToggleFavoriteStep,
+  onToggleFavoriteVideo,
   onStartLesson,
   onLogPractice,
 }) => {
@@ -240,6 +249,23 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
                       {step.durationMinutes} min • {step.difficulty} • {step.counts.length} counts
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    aria-label="Toggle tutorial favourite"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleFavoriteStep(step.id);
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: 6,
+                      cursor: 'pointer',
+                      color: favoriteStepIds.includes(step.id) ? 'var(--primary)' : 'var(--text-muted)',
+                    }}
+                  >
+                    <Heart size={17} fill={favoriteStepIds.includes(step.id) ? 'currentColor' : 'none'} />
+                  </button>
                   <Play size={18} color={dance.accentColor} />
                 </div>
               );
@@ -323,6 +349,8 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
       {showVideoModal && matchingVideo && (
         <VideoPlayerModal
           video={matchingVideo}
+          isFavorite={favoriteVideoIds.includes(matchingVideo.id)}
+          onToggleFavorite={onToggleFavoriteVideo}
           onClose={() => setShowVideoModal(false)}
           onOpenDanceLesson={() => onStartLesson(nextStepIndex)}
         />

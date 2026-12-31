@@ -6,6 +6,7 @@ import {
   computeTotalPracticeMinutes,
   computeTotalSteps,
   computeTotalXp,
+  toggleIdInList,
 } from './moviraStore';
 
 describe('Movira Folk Dance Catalog & Progress Store', () => {
@@ -37,5 +38,12 @@ describe('Movira Folk Dance Catalog & Progress Store', () => {
     expect(mins).toBe(25);
     expect(computeTotalXp(2, mins, 5)).toBe(2 * 50 + 25 * 5 + 5 * 20);
     expect(computeStreakDays(logs)).toBe(2);
+  });
+
+  it('toggles favourite dances, videos, images, and tutorials cleanly', () => {
+    let favVideos = toggleIdInList([], 'vid_bharathanatyam');
+    expect(favVideos).toEqual(['vid_bharathanatyam']);
+    favVideos = toggleIdInList(favVideos, 'vid_bharathanatyam');
+    expect(favVideos).toEqual([]);
   });
 });

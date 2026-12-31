@@ -7,6 +7,7 @@ import {
   Compass,
   Film,
   Flame,
+  Heart,
   Music,
   Play,
   Sparkles,
@@ -26,6 +27,8 @@ const REGIONS: DanceRegion[] = ['South Asia', 'Europe', 'Americas', 'Oceania'];
 
 interface HomePageProps {
   completedStepIds: string[];
+  favoriteVideoIds: string[];
+  favoritePhotoIds: string[];
   practiceLogs: PracticeLogEntry[];
   totalXp: number;
   streakDays: number;
@@ -34,6 +37,8 @@ interface HomePageProps {
   continueDance: FolkDance;
   onOpenDance: (dance: FolkDance) => void;
   onResumeLesson: (dance: FolkDance) => void;
+  onToggleFavoriteVideo: (videoId: string) => void;
+  onToggleFavoritePhoto: (photoId: string) => void;
   onExploreRegion: (region: DanceRegion | null) => void;
   onOpenPractice: () => void;
   onOpenVideos: () => void;
@@ -42,6 +47,8 @@ interface HomePageProps {
 
 export const HomePage: React.FC<HomePageProps> = ({
   completedStepIds,
+  favoriteVideoIds,
+  favoritePhotoIds,
   practiceLogs,
   totalXp,
   streakDays,
@@ -50,6 +57,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   continueDance,
   onOpenDance,
   onResumeLesson,
+  onToggleFavoriteVideo,
+  onToggleFavoritePhoto,
   onExploreRegion,
   onOpenPractice,
   onOpenVideos,
@@ -421,6 +430,31 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   {photo.danceName}
                 </span>
+                <button
+                  type="button"
+                  aria-label="Toggle image favourite"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleFavoritePhoto(photo.id);
+                  }}
+                  style={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 8,
+                    background: 'rgba(0,0,0,0.62)',
+                    border: 'none',
+                    borderRadius: 999,
+                    width: 26,
+                    height: 26,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: favoritePhotoIds.includes(photo.id) ? '#FF6B6B' : '#ffffff',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Heart size={13} fill={favoritePhotoIds.includes(photo.id) ? 'currentColor' : 'none'} />
+                </button>
               </div>
               <div style={{ padding: 10 }}>
                 <div style={{ fontWeight: 800, fontSize: 13 }}>{photo.title}</div>
@@ -510,6 +544,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       {activeVideo && (
         <VideoPlayerModal
           video={activeVideo}
+          isFavorite={favoriteVideoIds.includes(activeVideo.id)}
+          onToggleFavorite={onToggleFavoriteVideo}
           onClose={() => setActiveVideo(null)}
           onOpenDanceLesson={onResumeLesson}
         />
@@ -518,6 +554,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         <PhotoLightboxModal
           photos={FOLK_PHOTO_GALLERY}
           initialIndex={photoIndex}
+          favoritePhotoIds={favoritePhotoIds}
+          onToggleFavoritePhoto={onToggleFavoritePhoto}
           onClose={() => setPhotoIndex(null)}
         />
       )}

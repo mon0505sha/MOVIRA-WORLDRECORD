@@ -4,6 +4,9 @@ import type { FolkDance, PracticeLogEntry, ThemePreference } from '../models/dan
 const STORAGE_KEYS = {
   completedSteps: 'movira_completed_steps',
   bookmarks: 'movira_bookmarks',
+  favoriteVideos: 'movira_fav_videos',
+  favoritePhotos: 'movira_fav_photos',
+  favoriteSteps: 'movira_fav_steps',
   practiceLogs: 'movira_practice_logs',
   lastDanceId: 'movira_last_dance_id',
   quizBest: 'movira_quiz_best',
@@ -13,6 +16,9 @@ const STORAGE_KEYS = {
 export interface MoviraStateSnapshot {
   completedStepIds: string[];
   bookmarkedDanceIds: string[];
+  favoriteVideoIds: string[];
+  favoritePhotoIds: string[];
+  favoriteStepIds: string[];
   practiceLogs: PracticeLogEntry[];
   lastDanceId: string | null;
   quizBestScore: number;
@@ -24,6 +30,9 @@ export function loadInitialState(): MoviraStateSnapshot {
     return {
       completedStepIds: [],
       bookmarkedDanceIds: [],
+      favoriteVideoIds: [],
+      favoritePhotoIds: [],
+      favoriteStepIds: [],
       practiceLogs: [],
       lastDanceId: null,
       quizBestScore: 0,
@@ -42,6 +51,9 @@ export function loadInitialState(): MoviraStateSnapshot {
 
   const completedStepIds = readJson<string[]>(STORAGE_KEYS.completedSteps, []);
   const bookmarkedDanceIds = readJson<string[]>(STORAGE_KEYS.bookmarks, []);
+  const favoriteVideoIds = readJson<string[]>(STORAGE_KEYS.favoriteVideos, []);
+  const favoritePhotoIds = readJson<string[]>(STORAGE_KEYS.favoritePhotos, []);
+  const favoriteStepIds = readJson<string[]>(STORAGE_KEYS.favoriteSteps, []);
   const practiceLogs = readJson<PracticeLogEntry[]>(STORAGE_KEYS.practiceLogs, []);
   const lastDanceId = window.localStorage.getItem(STORAGE_KEYS.lastDanceId);
   const quizBestScore = Number(window.localStorage.getItem(STORAGE_KEYS.quizBest) ?? '0') || 0;
@@ -52,6 +64,9 @@ export function loadInitialState(): MoviraStateSnapshot {
   return {
     completedStepIds,
     bookmarkedDanceIds,
+    favoriteVideoIds,
+    favoritePhotoIds,
+    favoriteStepIds,
     practiceLogs,
     lastDanceId,
     quizBestScore,
@@ -64,6 +79,9 @@ export function persistState(snapshot: MoviraStateSnapshot): void {
   try {
     window.localStorage.setItem(STORAGE_KEYS.completedSteps, JSON.stringify(snapshot.completedStepIds));
     window.localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(snapshot.bookmarkedDanceIds));
+    window.localStorage.setItem(STORAGE_KEYS.favoriteVideos, JSON.stringify(snapshot.favoriteVideoIds));
+    window.localStorage.setItem(STORAGE_KEYS.favoritePhotos, JSON.stringify(snapshot.favoritePhotoIds));
+    window.localStorage.setItem(STORAGE_KEYS.favoriteSteps, JSON.stringify(snapshot.favoriteStepIds));
     window.localStorage.setItem(STORAGE_KEYS.practiceLogs, JSON.stringify(snapshot.practiceLogs));
     if (snapshot.lastDanceId) {
       window.localStorage.setItem(STORAGE_KEYS.lastDanceId, snapshot.lastDanceId);
@@ -137,4 +155,8 @@ export function computeStreakDays(logs: PracticeLogEntry[]): number {
     }
   }
   return streak;
+}
+
+export function toggleIdInList(list: string[], id: string): string[] {
+  return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 }

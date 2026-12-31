@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Film, Play, Search, Signal, User, X } from 'lucide-react';
+import { Film, Heart, Play, Search, Signal, User, X } from 'lucide-react';
 import { VideoPlayerModal } from '../components/MediaViewerModal';
 import {
   POPULAR_FOLK_VIDEOS,
@@ -15,10 +15,16 @@ const CATEGORIES: VideoCategory[] = [
 ];
 
 interface VideoLibraryPageProps {
+  favoriteVideoIds: string[];
+  onToggleFavoriteVideo: (videoId: string) => void;
   onOpenDanceLesson: (dance: FolkDance) => void;
 }
 
-export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({ onOpenDanceLesson }) => {
+export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
+  favoriteVideoIds,
+  onToggleFavoriteVideo,
+  onOpenDanceLesson,
+}) => {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<VideoCategory | null>(null);
   const [selectedLevel, setSelectedLevel] = useState<'Beginner' | 'Intermediate' | null>(null);
@@ -209,17 +215,41 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({ onOpenDanceL
                       >
                         {vid.category}
                       </span>
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 800,
-                          background: 'rgba(0,0,0,0.65)',
-                          padding: '3px 8px',
-                          borderRadius: 8,
-                        }}
-                      >
-                        {vid.duration}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 800,
+                            background: 'rgba(0,0,0,0.65)',
+                            padding: '3px 8px',
+                            borderRadius: 8,
+                          }}
+                        >
+                          {vid.duration}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={favoriteVideoIds.includes(vid.id) ? 'Remove video from favourites' : 'Save video to favourites'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleFavoriteVideo(vid.id);
+                          }}
+                          style={{
+                            background: 'rgba(0,0,0,0.65)',
+                            border: 'none',
+                            borderRadius: 8,
+                            width: 28,
+                            height: 28,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: favoriteVideoIds.includes(vid.id) ? '#FF6B6B' : '#ffffff',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Heart size={14} fill={favoriteVideoIds.includes(vid.id) ? 'currentColor' : 'none'} />
+                        </button>
+                      </div>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -272,6 +302,8 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({ onOpenDanceL
       {activeVideo && (
         <VideoPlayerModal
           video={activeVideo}
+          isFavorite={favoriteVideoIds.includes(activeVideo.id)}
+          onToggleFavorite={onToggleFavoriteVideo}
           onClose={() => setActiveVideo(null)}
           onOpenDanceLesson={onOpenDanceLesson}
         />

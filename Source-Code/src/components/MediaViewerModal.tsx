@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Film, Image as ImageIcon, Play, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Film, Heart, Image as ImageIcon, Play, Sparkles, X } from 'lucide-react';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import type { FolkPhotoItem, FolkVideoItem } from '../data/mediaCatalog';
 import type { FolkDance } from '../models/danceModels';
@@ -8,12 +8,16 @@ import { FootworkStageVisualizer } from './FootworkStageVisualizer';
 
 interface VideoPlayerModalProps {
   video: FolkVideoItem;
+  isFavorite?: boolean;
+  onToggleFavorite?: (videoId: string) => void;
   onClose: () => void;
   onOpenDanceLesson: (dance: FolkDance) => void;
 }
 
 export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
   video,
+  isFavorite = false,
+  onToggleFavorite,
   onClose,
   onOpenDanceLesson,
 }) => {
@@ -75,25 +79,48 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
             <Film size={16} color={video.accentColor} />
             <span style={{ fontWeight: 800, fontSize: 13 }}>{video.danceName} • {video.duration}</span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close video player"
-            style={{
-              background: 'var(--surface-alt)',
-              border: 'none',
-              borderRadius: 10,
-              width: 32,
-              height: 32,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--text)',
-              cursor: 'pointer',
-            }}
-          >
-            <X size={16} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {onToggleFavorite && (
+              <button
+                type="button"
+                onClick={() => onToggleFavorite(video.id)}
+                aria-label={isFavorite ? 'Remove video from favourites' : 'Save video to favourites'}
+                style={{
+                  background: isFavorite ? 'var(--primary-soft)' : 'var(--surface-alt)',
+                  border: 'none',
+                  borderRadius: 10,
+                  width: 32,
+                  height: 32,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: isFavorite ? 'var(--primary)' : 'var(--text)',
+                  cursor: 'pointer',
+                }}
+              >
+                <Heart size={16} fill={isFavorite ? 'currentColor' : 'none'} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close video player"
+              style={{
+                background: 'var(--surface-alt)',
+                border: 'none',
+                borderRadius: 10,
+                width: 32,
+                height: 32,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--text)',
+                cursor: 'pointer',
+              }}
+            >
+              <X size={16} />
+            </button>
+          </div>
         </div>
 
         {/* Mode Switcher */}
@@ -184,16 +211,21 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
 interface PhotoLightboxModalProps {
   photos: FolkPhotoItem[];
   initialIndex: number;
+  favoritePhotoIds?: string[];
+  onToggleFavoritePhoto?: (photoId: string) => void;
   onClose: () => void;
 }
 
 export const PhotoLightboxModal: React.FC<PhotoLightboxModalProps> = ({
   photos,
   initialIndex,
+  favoritePhotoIds = [],
+  onToggleFavoritePhoto,
   onClose,
 }) => {
   const [index, setIndex] = useState(initialIndex);
   const photo = photos[index] ?? photos[0];
+  const isFav = favoritePhotoIds.includes(photo.id);
 
   return (
     <div
@@ -230,25 +262,48 @@ export const PhotoLightboxModal: React.FC<PhotoLightboxModalProps> = ({
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: 13 }}>
             <ImageIcon size={15} color={photo.accentColor} /> Gallery ({index + 1}/{photos.length})
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close photo viewer"
-            style={{
-              background: 'var(--surface-alt)',
-              border: 'none',
-              borderRadius: 10,
-              width: 32,
-              height: 32,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--text)',
-              cursor: 'pointer',
-            }}
-          >
-            <X size={16} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {onToggleFavoritePhoto && (
+              <button
+                type="button"
+                onClick={() => onToggleFavoritePhoto(photo.id)}
+                aria-label={isFav ? 'Remove image from favourites' : 'Save image to favourites'}
+                style={{
+                  background: isFav ? 'var(--primary-soft)' : 'var(--surface-alt)',
+                  border: 'none',
+                  borderRadius: 10,
+                  width: 32,
+                  height: 32,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: isFav ? 'var(--primary)' : 'var(--text)',
+                  cursor: 'pointer',
+                }}
+              >
+                <Heart size={16} fill={isFav ? 'currentColor' : 'none'} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close photo viewer"
+              style={{
+                background: 'var(--surface-alt)',
+                border: 'none',
+                borderRadius: 10,
+                width: 32,
+                height: 32,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--text)',
+                cursor: 'pointer',
+              }}
+            >
+              <X size={16} />
+            </button>
+          </div>
         </div>
 
         <div

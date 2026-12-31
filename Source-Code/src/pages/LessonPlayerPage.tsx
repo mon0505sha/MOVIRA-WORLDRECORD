@@ -7,6 +7,7 @@ import {
   ChevronRight,
   FlipHorizontal2,
   Hand,
+  Heart,
   Lightbulb,
   Pause,
   Play,
@@ -20,16 +21,20 @@ interface LessonPlayerPageProps {
   dance: FolkDance;
   initialStepIndex: number;
   completedStepIds: string[];
+  favoriteStepIds: string[];
   onBack: () => void;
   onToggleMastered: (stepId: string) => void;
+  onToggleFavoriteStep: (stepId: string) => void;
 }
 
 export const LessonPlayerPage: React.FC<LessonPlayerPageProps> = ({
   dance,
   initialStepIndex,
   completedStepIds,
+  favoriteStepIds,
   onBack,
   onToggleMastered,
+  onToggleFavoriteStep,
 }) => {
   const [stepIndex, setStepIndex] = useState(() =>
     Math.max(0, Math.min(initialStepIndex, dance.steps.length - 1)),
@@ -84,13 +89,23 @@ export const LessonPlayerPage: React.FC<LessonPlayerPageProps> = ({
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          className={`chip ${mirrored ? 'active' : ''}`}
-          onClick={() => setMirrored((m) => !m)}
-        >
-          <FlipHorizontal2 size={14} /> Mirror
-        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className={`chip ${favoriteStepIds.includes(step.id) ? 'active' : ''}`}
+            onClick={() => onToggleFavoriteStep(step.id)}
+            aria-label="Toggle tutorial favourite"
+          >
+            <Heart size={14} fill={favoriteStepIds.includes(step.id) ? 'currentColor' : 'none'} />
+          </button>
+          <button
+            type="button"
+            className={`chip ${mirrored ? 'active' : ''}`}
+            onClick={() => setMirrored((m) => !m)}
+          >
+            <FlipHorizontal2 size={14} /> Mirror
+          </button>
+        </div>
       </div>
 
       {/* Step Indicator Bars */}

@@ -253,30 +253,34 @@ export const PhotoLightboxModal: React.FC<PhotoLightboxModalProps> = ({
 
         <div
           style={{
-            height: 240,
-            background: `linear-gradient(135deg, ${photo.accentColor}, ${photo.secondaryColor})`,
+            height: 256,
+            background: '#141110',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
           }}
         >
-          {photo.imageSrc ? (
-            <img
-              src={photo.imageSrc}
-              alt={photo.title}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          ) : (
-            <div style={{ textAlign: 'center', color: '#ffffff', padding: 24 }}>
-              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, opacity: 0.85, textTransform: 'uppercase' }}>
-                {photo.region}
-              </div>
-              <div className="font-display" style={{ fontSize: 28, fontWeight: 900, marginTop: 6 }}>
-                {photo.danceName}
-              </div>
-            </div>
-          )}
+          <img
+            src={photo.imageSrc}
+            alt={photo.title}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+          <span
+            style={{
+              position: 'absolute',
+              bottom: 10,
+              left: 12,
+              fontSize: 11,
+              fontWeight: 800,
+              background: 'rgba(0,0,0,0.68)',
+              color: '#ffffff',
+              padding: '4px 10px',
+              borderRadius: 999,
+            }}
+          >
+            {photo.danceName} • {photo.region}
+          </span>
         </div>
 
         <div style={{ padding: 16 }}>

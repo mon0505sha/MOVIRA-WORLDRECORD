@@ -24,7 +24,7 @@ export interface FolkPhotoItem {
   caption: string;
   accentColor: string;
   secondaryColor: string;
-  imageSrc?: string;
+  imageSrc: string;
 }
 
 const ytThumb = (id: string) => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
@@ -242,49 +242,53 @@ export const POPULAR_FOLK_VIDEOS: FolkVideoItem[] = [
 
 export const FOLK_PHOTO_GALLERY: FolkPhotoItem[] = [
   {
-    id: 'photo_movira_emblem',
-    title: 'Rhythm & Mandala Heritage',
-    danceName: 'Indian Folk Traditions',
-    region: 'South Asia',
-    caption: 'Swirling ghungroo movement and lotus mandala geometry celebrating living folk traditions.',
-    accentColor: '#B83B2E',
-    secondaryColor: '#2B1A3D',
-    imageSrc: './movira-logo.png',
-  },
-  {
     id: 'photo_bharathanatyam',
     title: 'Temple Araimandi Geometry',
     danceName: 'Bharathanatyam',
     region: 'Tamil Nadu, India',
-    caption: 'Classical Natyarambha arm lines and Kanchipuram silk pleats in sacred temple dance.',
+    caption: 'Classical Natyarambha arm lines and Kanchipuram silk pleats illuminated by temple Kuthuvilakku lamps.',
     accentColor: '#A61C3C',
     secondaryColor: '#D49A2A',
+    imageSrc: './gallery/bharathanatyam.jpg',
   },
   {
     id: 'photo_karagattam',
     title: 'Flower-Crowned Karagam',
     danceName: 'Karagattam',
     region: 'Tamil Nadu, India',
-    caption: 'Poised balance and vibrant festival footwork with the decorated Karagam pot.',
+    caption: 'Poised Madurai festival balance with a peacock-feather and parrot-crowned brass Karagam pot.',
     accentColor: '#C84B31',
     secondaryColor: '#D9822B',
+    imageSrc: './gallery/karagattam.jpg',
   },
   {
     id: 'photo_mayilattam',
     title: 'Iridescent Peacock Plume',
     danceName: 'Mayilattam',
     region: 'Tamil Nadu & Kerala',
-    caption: 'Shining peacock feathers and avian grace celebrating the monsoon rains.',
+    caption: 'Shining peacock feathers and avian grace celebrating the monsoon rains in a temple courtyard.',
     accentColor: '#0B6E7D',
     secondaryColor: '#2E7D32',
+    imageSrc: './gallery/mayilattam.jpg',
+  },
+  {
+    id: 'photo_bhangra',
+    title: 'Vaisakhi Dhol & Chaal',
+    danceName: 'Bhangra',
+    region: 'Punjab, India',
+    caption: 'Vibrant saffron and royal blue Pagri turbans celebrating the golden wheat harvest with Dhol beats.',
+    accentColor: '#D96B27',
+    secondaryColor: '#9E2A2B',
+    imageSrc: './gallery/bhangra.jpg',
   },
   {
     id: 'photo_garba_circle',
     title: 'Navratri Garbha Deep Circle',
     danceName: 'Garba',
     region: 'Gujarat, India',
-    caption: 'Concentric circles of dancers clapping in unison around the illuminated clay lamp.',
+    caption: 'Mirror-work Chaniya Choli skirts twirling in concentric circles around the lit Garbha Deep lamp.',
     accentColor: '#C0392B',
     secondaryColor: '#DF8626',
+    imageSrc: './gallery/garba.jpg',
   },
 ];

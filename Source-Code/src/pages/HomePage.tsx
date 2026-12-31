@@ -7,7 +7,6 @@ import {
   Compass,
   Film,
   Flame,
-  Image as ImageIcon,
   Music,
   Play,
   Sparkles,
@@ -383,7 +382,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Cultural Photo Gallery */}
       <div style={{ marginBottom: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Cultural Photo Gallery</h2>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Folk Dance Image Gallery</h2>
           <button
             type="button"
             onClick={() => setPhotoIndex(0)}
@@ -398,27 +397,34 @@ export const HomePage: React.FC<HomePageProps> = ({
               key={photo.id}
               className="card card-interactive"
               onClick={() => setPhotoIndex(idx)}
-              style={{ minWidth: 164, maxWidth: 164, overflow: 'hidden', cursor: 'pointer' }}
+              style={{ minWidth: 196, maxWidth: 196, overflow: 'hidden', cursor: 'pointer' }}
             >
-              <div
-                style={{
-                  height: 98,
-                  background: `linear-gradient(135deg, ${photo.accentColor}, ${photo.secondaryColor})`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#ffffff',
-                }}
-              >
-                {photo.imageSrc ? (
-                  <img src={photo.imageSrc} alt={photo.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                ) : (
-                  <ImageIcon size={28} opacity={0.85} />
-                )}
+              <div style={{ position: 'relative', height: 124, overflow: 'hidden' }}>
+                <img
+                  src={photo.imageSrc}
+                  alt={photo.title}
+                  loading="lazy"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: 8,
+                    left: 8,
+                    fontSize: 10,
+                    fontWeight: 800,
+                    background: 'rgba(0,0,0,0.62)',
+                    color: '#ffffff',
+                    padding: '3px 8px',
+                    borderRadius: 999,
+                  }}
+                >
+                  {photo.danceName}
+                </span>
               </div>
               <div style={{ padding: 10 }}>
-                <div style={{ fontWeight: 800, fontSize: 12 }}>{photo.title}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{photo.danceName}</div>
+                <div style={{ fontWeight: 800, fontSize: 13 }}>{photo.title}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{photo.region}</div>
               </div>
             </div>
           ))}

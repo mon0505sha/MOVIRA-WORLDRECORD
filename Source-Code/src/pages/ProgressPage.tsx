@@ -14,15 +14,16 @@ import {
   Monitor,
   Moon,
   Music,
+  Pencil,
   Play,
   Sun,
   Trash2,
   Trophy,
-  UserCheck,
 } from 'lucide-react';
 import { PhotoLightboxModal, VideoPlayerModal } from '../components/MediaViewerModal';
 import { MiniAiMentor } from '../components/MiniAiMentor';
 import { ProgressChartsCard } from '../components/ProgressChartsCard';
+import { UserProfileModal } from '../components/UserProfileModal';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import {
   FOLK_PHOTO_GALLERY,
@@ -33,11 +34,13 @@ import type { FolkDance, PracticeLogEntry, ThemePreference } from '../models/dan
 import type { AuthUser } from '../state/authStore';
 import { computeDanceProgress, computeTotalSteps } from '../state/moviraStore';
 import { getAchievementBadges } from '../utils/dailyChallenges';
+import type { UserProfile } from '../utils/profileStore';
 
 type FavTab = 'all' | 'dances' | 'tutorials' | 'videos' | 'images';
 
 interface ProgressPageProps {
   user: AuthUser | null;
+  userProfile: UserProfile;
   completedStepIds: string[];
   completedDailyDates: string[];
   enrolledDanceIds: string[];
@@ -52,6 +55,7 @@ interface ProgressPageProps {
   totalPracticeMinutes: number;
   quizBestScore: number;
   themePreference: ThemePreference;
+  onSaveProfile: (next: UserProfile) => void;
   onChangeTheme: (pref: ThemePreference) => void;
   onOpenDance: (dance: FolkDance) => void;
   onOpenLesson: (dance: FolkDance, stepIndex: number) => void;
@@ -66,6 +70,7 @@ interface ProgressPageProps {
 
 export const ProgressPage: React.FC<ProgressPageProps> = ({
   user,
+  userProfile,
   completedStepIds,
   completedDailyDates,
   enrolledDanceIds,
@@ -80,6 +85,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   totalPracticeMinutes,
   quizBestScore,
   themePreference,
+  onSaveProfile,
   onChangeTheme,
   onOpenDance,
   onOpenLesson,
@@ -92,6 +98,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   onSignOut,
 }) => {
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const [favTab, setFavTab] = useState<FavTab>('all');
   const [activeVideo, setActiveVideo] = useState<FolkVideoItem | null>(null);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
@@ -134,44 +141,64 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
       <h1 style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 900 }}>My Learning & AI Mentor</h1>
 
       {/* Dancer Profile Card */}
-      <div
-        className="card"
-        style={{
-          padding: '14px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div className="card" style={{ padding: '14px 16px', marginBottom: 14 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
           <div
-            style={{
-              width: 42,
-              height: 42,
-              borderRadius: '50%',
-              background: 'var(--primary-soft)',
-              color: 'var(--primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 900,
-              fontSize: 16,
-            }}
+            onClick={() => setShowProfileModal(true)}
+            style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', flex: 1 }}
           >
-            {user ? user.name.charAt(0).toUpperCase() : <UserCheck size={18} />}
-          </div>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: 15 }}>{user ? user.name : 'Guest Dancer'}</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              {user ? user.email : 'Sign in to save your profile'}
+            <img
+              src={userProfile.photoUrl}
+              alt={userProfile.name}
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '2px solid var(--primary)',
+                flexShrink: 0,
+              }}
+            />
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 15 }}>{userProfile.name}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                {userProfile.city || (user ? user.email : 'Tap to edit profile')} • {userProfile.skillLevel}
+              </div>
             </div>
           </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button
+              type="button"
+              className="btn btn-tonal"
+              style={{ padding: '8px 10px', fontSize: 12 }}
+              onClick={() => setShowProfileModal(true)}
+              aria-label="Edit profile"
+            >
+              <Pencil size={14} /> Edit
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ padding: '8px 10px', fontSize: 12 }}
+              onClick={onSignOut}
+              aria-label={user ? 'Sign Out' : 'Sign In'}
+            >
+              <LogOut size={14} />
+            </button>
+          </div>
         </div>
-        <button type="button" className="btn btn-outline" style={{ padding: '8px 12px' }} onClick={onSignOut}>
-          <LogOut size={15} /> {user ? 'Sign Out' : 'Sign In'}
-        </button>
+        {userProfile.bio && (
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.4 }}>
+            {userProfile.bio}
+          </div>
+        )}
       </div>
 
       {/* Overall Mastery Card */}
@@ -719,6 +746,17 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           favoritePhotoIds={favoritePhotoIds}
           onToggleFavoritePhoto={onToggleFavoritePhoto}
           onClose={() => setPhotoIndex(null)}
+        />
+      )}
+      {showProfileModal && (
+        <UserProfileModal
+          profile={userProfile}
+          savedDances={favDances}
+          completedStepCount={completedStepIds.length}
+          practiceLogs={practiceLogs}
+          onSaveProfile={onSaveProfile}
+          onOpenDance={onOpenDance}
+          onClose={() => setShowProfileModal(false)}
         />
       )}
     </div>

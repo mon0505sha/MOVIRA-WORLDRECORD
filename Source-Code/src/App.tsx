@@ -43,6 +43,11 @@ import {
   type MoviraNotification,
   type NotificationPreferences,
 } from './utils/notificationsStore';
+import {
+  loadUserProfile,
+  saveUserProfile,
+  type UserProfile,
+} from './utils/profileStore';
 
 type ActiveTab = 'home' | 'explore' | 'videos' | 'practice' | 'community' | 'progress';
 
@@ -63,6 +68,9 @@ export const App: React.FC = () => {
   const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences>(() => loadNotificationPrefs());
   const [showNotifsModal, setShowNotifsModal] = useState(false);
   const [communityPosts, setCommunityPosts] = useState<CommunityPost[]>(() => loadCommunityPosts());
+  const [userProfile, setUserProfile] = useState<UserProfile>(() =>
+    loadUserProfile(user?.name, user?.email),
+  );
 
   useEffect(() => {
     persistState(state);
@@ -357,6 +365,7 @@ export const App: React.FC = () => {
         return (
           <ProgressPage
             user={user}
+            userProfile={userProfile}
             completedStepIds={state.completedStepIds}
             completedDailyDates={state.completedDailyDates}
             enrolledDanceIds={state.enrolledDanceIds}
@@ -371,6 +380,7 @@ export const App: React.FC = () => {
             totalPracticeMinutes={totalMinutes}
             quizBestScore={state.quizBestScore}
             themePreference={state.themePreference}
+            onSaveProfile={(next) => setUserProfile(saveUserProfile(next))}
             onChangeTheme={(pref: ThemePreference) =>
               setState((prev) => ({ ...prev, themePreference: pref }))
             }
@@ -408,6 +418,13 @@ export const App: React.FC = () => {
         <AuthPages
           onAuthenticated={(authedUser) => {
             setUser(authedUser);
+            setUserProfile((prev) =>
+              saveUserProfile({
+                ...prev,
+                name: authedUser.name,
+                email: authedUser.email,
+              }),
+            );
             setIsGuest(false);
           }}
           onContinueAsGuest={() => setIsGuest(true)}

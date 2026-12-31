@@ -2,16 +2,25 @@ import React, { useMemo, useState } from 'react';
 import {
   Bookmark,
   BookOpen,
+  Calendar,
+  ChevronRight,
   Film,
   Globe2,
+  Landmark,
+  Music,
   Play,
   Search,
+  Shirt,
   Sparkles,
   UserCheck,
   X,
 } from 'lucide-react';
 import { FolkDanceCard } from '../components/FolkDanceCard';
 import { VideoPlayerModal } from '../components/MediaViewerModal';
+import {
+  CULTURAL_LIBRARY,
+  type CulturalCategory,
+} from '../data/culturalLibrary';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import type { FolkVideoItem } from '../data/mediaCatalog';
 import type { DanceRegion, DifficultyLevel, FolkDance } from '../models/danceModels';
@@ -20,6 +29,12 @@ import { runSmartSearch, type SearchResultKind, type SmartSearchResult } from '.
 
 const REGIONS: DanceRegion[] = ['South Asia', 'Europe', 'Americas', 'Oceania'];
 const LEVELS: DifficultyLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
+const CULTURAL_CATEGORIES: CulturalCategory[] = [
+  'Costumes',
+  'Instruments',
+  'Festivals',
+  'Regional Traditions',
+];
 
 const SCOPE_TABS: { id: 'all' | SearchResultKind; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -52,6 +67,8 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   onOpenLesson,
 }) => {
   const [query, setQuery] = useState('');
+  const [browseMode, setBrowseMode] = useState<'dances' | 'culture'>('dances');
+  const [culturalCategory, setCulturalCategory] = useState<'All' | CulturalCategory>('All');
   const [searchScope, setSearchScope] = useState<'all' | SearchResultKind>('all');
   const [selectedRegion, setSelectedRegion] = useState<DanceRegion | null>(initialRegion);
   const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel | null>(null);
@@ -79,6 +96,24 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
       return true;
     });
   }, [selectedRegion, selectedLevel, savedOnly, bookmarkedDanceIds]);
+
+  const filteredCulturalEntries = useMemo(() => {
+    if (culturalCategory === 'All') return CULTURAL_LIBRARY;
+    return CULTURAL_LIBRARY.filter((e) => e.category === culturalCategory);
+  }, [culturalCategory]);
+
+  const renderCulturalIcon = (cat: CulturalCategory, color: string) => {
+    switch (cat) {
+      case 'Costumes':
+        return <Shirt size={17} color={color} />;
+      case 'Instruments':
+        return <Music size={17} color={color} />;
+      case 'Festivals':
+        return <Calendar size={17} color={color} />;
+      case 'Regional Traditions':
+        return <Landmark size={17} color={color} />;
+    }
+  };
 
   const handleResultTap = (item: SmartSearchResult) => {
     if (item.video) {
@@ -160,6 +195,45 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
           </button>
         )}
       </div>
+
+      {/* Browse Mode Toggle: Dances vs Cultural Library */}
+      {!hasQuery && (
+        <div
+          className="card"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            padding: 4,
+            marginBottom: 12,
+            borderRadius: 15,
+          }}
+        >
+          <button
+            type="button"
+            className="btn"
+            style={{
+              padding: '8px 10px',
+              background: browseMode === 'dances' ? 'var(--primary)' : 'transparent',
+              color: browseMode === 'dances' ? '#ffffff' : 'var(--text-muted)',
+            }}
+            onClick={() => setBrowseMode('dances')}
+          >
+            <Sparkles size={14} /> Dance Traditions
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{
+              padding: '8px 10px',
+              background: browseMode === 'culture' ? 'var(--primary)' : 'transparent',
+              color: browseMode === 'culture' ? '#ffffff' : 'var(--text-muted)',
+            }}
+            onClick={() => setBrowseMode('culture')}
+          >
+            <Landmark size={14} /> Cultural Library
+          </button>
+        </div>
+      )}
 
       {/* Quick Search Suggestions */}
       {!hasQuery && (
@@ -244,6 +318,82 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               ))}
             </div>
           )}
+        </div>
+      ) : browseMode === 'culture' ? (
+        <div>
+          <div className="h-scroll" style={{ marginBottom: 14 }}>
+            <button
+              type="button"
+              className={`chip ${culturalCategory === 'All' ? 'active' : ''}`}
+              onClick={() => setCulturalCategory('All')}
+            >
+              All ({CULTURAL_LIBRARY.length})
+            </button>
+            {CULTURAL_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`chip ${culturalCategory === cat ? 'active' : ''}`}
+                onClick={() => setCulturalCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {filteredCulturalEntries.map((entry) => {
+              const relatedDance = FOLK_DANCE_CATALOG.find((d) => d.id === entry.relatedDanceId);
+              return (
+                <div key={entry.id} className="card" style={{ padding: 16 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                    <div
+                      className="icon-badge"
+                      style={{ background: `${entry.accentColor}1f`, boxShadow: 'none' }}
+                    >
+                      {renderCulturalIcon(entry.category, entry.accentColor)}
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 11, fontWeight: 800, color: entry.accentColor }}>
+                        {entry.category} • {entry.region}
+                      </div>
+                      <div className="font-display" style={{ fontSize: 17, fontWeight: 800 }}>
+                        {entry.title}
+                      </div>
+                    </div>
+                  </div>
+                  <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                    {entry.summary}
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 12 }}>
+                    {entry.highlights.map((h) => (
+                      <div
+                        key={h}
+                        style={{
+                          fontSize: 12,
+                          padding: '6px 10px',
+                          borderRadius: 10,
+                          background: 'var(--surface-alt)',
+                        }}
+                      >
+                        • {h}
+                      </div>
+                    ))}
+                  </div>
+                  {relatedDance && (
+                    <button
+                      type="button"
+                      className="btn btn-tonal"
+                      style={{ width: '100%', padding: '9px 12px', fontSize: 13 }}
+                      onClick={() => onOpenDance(relatedDance)}
+                    >
+                      Explore {entry.relatedDanceName} <ChevronRight size={15} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       ) : (
         <>

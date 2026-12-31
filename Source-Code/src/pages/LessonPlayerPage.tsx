@@ -117,6 +117,22 @@ export const LessonPlayerPage: React.FC<LessonPlayerPageProps> = ({
         })}
       </div>
 
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+        <span
+          className="chip"
+          style={{
+            cursor: 'default',
+            background: `${dance.accentColor}18`,
+            color: dance.accentColor,
+            borderColor: 'transparent',
+          }}
+        >
+          {step.difficulty} Level
+        </span>
+        <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 700 }}>
+          {step.durationMinutes} min • {step.counts.length} counts
+        </span>
+      </div>
       <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 900 }}>{step.title}</h1>
       <p style={{ margin: '0 0 14px', fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {step.summary}
@@ -178,6 +194,56 @@ export const LessonPlayerPage: React.FC<LessonPlayerPageProps> = ({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Step-by-Step Instructions & Demonstration Sequence */}
+      <h2 style={{ margin: '0 0 10px', fontSize: 16, fontWeight: 900 }}>Step-by-Step Instructions</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
+        {step.counts.map((c, idx) => {
+          const active = idx === countIndex;
+          return (
+            <button
+              key={c.countLabel}
+              type="button"
+              className="card"
+              onClick={() => setCountIndex(idx)}
+              style={{
+                textAlign: 'left',
+                padding: '11px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                cursor: 'pointer',
+                borderColor: active ? dance.accentColor : 'var(--border)',
+                background: active ? `${dance.accentColor}12` : 'var(--surface)',
+              }}
+            >
+              <div
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 900,
+                  fontSize: 13,
+                  flexShrink: 0,
+                  background: active ? dance.accentColor : 'var(--surface-muted)',
+                  color: active ? '#ffffff' : 'var(--text)',
+                }}
+              >
+                {c.countLabel}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 800, fontSize: 13, color: 'var(--text)' }}>{c.footAction}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                  Arms: {c.armCue}
+                </div>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Coaching Cards */}

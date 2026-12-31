@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { VideoPlayerModal } from '../components/MediaViewerModal';
 import { POPULAR_FOLK_VIDEOS } from '../data/mediaCatalog';
-import type { FolkDance } from '../models/danceModels';
+import type { DifficultyLevel, FolkDance } from '../models/danceModels';
 import { computeDanceProgress } from '../state/moviraStore';
 
 interface DanceDetailPageProps {
@@ -42,8 +42,14 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
 }) => {
   const [showLogModal, setShowLogModal] = useState(false);
   const [showVideoModal, setShowVideoModal] = useState(false);
+  const [levelFilter, setLevelFilter] = useState<DifficultyLevel | 'All'>('All');
   const [minutes, setMinutes] = useState(15);
   const [notes, setNotes] = useState('');
+
+  const filteredSteps =
+    levelFilter === 'All'
+      ? dance.steps
+      : dance.steps.filter((s) => s.difficulty === levelFilter);
 
   const matchingVideo = POPULAR_FOLK_VIDEOS.find((v) => v.danceId === dance.id);
   const progress = computeDanceProgress(dance, completedStepIds);
@@ -173,48 +179,72 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
         </div>
 
         {/* Step-by-Step Curriculum */}
-        <h2 style={{ margin: '0 0 10px', fontSize: 18, fontWeight: 900 }}>Step-by-Step Curriculum</h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>Step-by-Step Lessons</h2>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>
+            {filteredSteps.length} {filteredSteps.length === 1 ? 'lesson' : 'lessons'}
+          </span>
+        </div>
+        <div className="h-scroll" style={{ marginBottom: 12 }}>
+          {(['All', 'Beginner', 'Intermediate', 'Advanced'] as const).map((lvl) => (
+            <button
+              key={lvl}
+              type="button"
+              className={`chip ${levelFilter === lvl ? 'active' : ''}`}
+              onClick={() => setLevelFilter(lvl)}
+            >
+              {lvl}
+            </button>
+          ))}
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 22 }}>
-          {dance.steps.map((step, index) => {
-            const done = completedStepIds.includes(step.id);
-            return (
-              <div
-                key={step.id}
-                className="card card-interactive"
-                onClick={() => onStartLesson(index)}
-                style={{
-                  padding: '12px 14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  cursor: 'pointer',
-                }}
-              >
+          {filteredSteps.length === 0 ? (
+            <div className="card" style={{ padding: 14, fontSize: 13, color: 'var(--text-muted)' }}>
+              No {levelFilter} lessons in this tradition yet. Try selecting All.
+            </div>
+          ) : (
+            filteredSteps.map((step) => {
+              const originalIndex = dance.steps.findIndex((s) => s.id === step.id);
+              const done = completedStepIds.includes(step.id);
+              return (
                 <div
+                  key={step.id}
+                  className="card card-interactive"
+                  onClick={() => onStartLesson(originalIndex)}
                   style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: '50%',
+                    padding: '12px 14px',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 800,
-                    background: done ? 'var(--success)' : `${dance.accentColor}20`,
-                    color: done ? '#ffffff' : dance.accentColor,
+                    gap: 12,
+                    cursor: 'pointer',
                   }}
                 >
-                  {done ? <Check size={18} /> : index + 1}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 800, fontSize: 14 }}>{step.title}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                    {step.durationMinutes} min • {step.difficulty} • {step.counts.length} counts
+                  <div
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 800,
+                      background: done ? 'var(--success)' : `${dance.accentColor}20`,
+                      color: done ? '#ffffff' : dance.accentColor,
+                    }}
+                  >
+                    {done ? <Check size={18} /> : originalIndex + 1}
                   </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 800, fontSize: 14 }}>{step.title}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                      {step.durationMinutes} min • {step.difficulty} • {step.counts.length} counts
+                    </div>
+                  </div>
+                  <Play size={18} color={dance.accentColor} />
                 </div>
-                <Play size={18} color={dance.accentColor} />
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
 
         {/* Dance History & Origin */}

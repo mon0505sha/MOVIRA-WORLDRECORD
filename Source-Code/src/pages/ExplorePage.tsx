@@ -32,7 +32,13 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
     const q = query.trim().toLowerCase();
     return FOLK_DANCE_CATALOG.filter((dance) => {
       if (selectedRegion && dance.region !== selectedRegion) return false;
-      if (selectedLevel && dance.difficulty !== selectedLevel) return false;
+      if (
+        selectedLevel &&
+        dance.difficulty !== selectedLevel &&
+        !dance.steps.some((s) => s.difficulty === selectedLevel)
+      ) {
+        return false;
+      }
       if (savedOnly && !bookmarkedDanceIds.includes(dance.id)) return false;
       if (!q) return true;
       const inMeta =

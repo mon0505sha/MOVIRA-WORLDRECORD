@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, Compass, Film, Home, Music } from 'lucide-react';
+import { BarChart3, Compass, Film, Home, Music, Users } from 'lucide-react';
 import { NotificationsModal } from './components/NotificationsModal';
 import { SplashScreen } from './components/SplashScreen';
 import { FOLK_DANCE_CATALOG } from './data/folkDanceCatalog';
 import type { DanceRegion, FolkDance, ThemePreference } from './models/danceModels';
 import { AuthPages } from './pages/AuthPages';
+import { CommunityPage } from './pages/CommunityPage';
 import { DanceDetailPage } from './pages/DanceDetailPage';
 import { ExplorePage } from './pages/ExplorePage';
 import { HomePage } from './pages/HomePage';
@@ -25,6 +26,15 @@ import {
   type MoviraStateSnapshot,
 } from './state/moviraStore';
 import {
+  addPostComment,
+  createCommunityPost,
+  loadCommunityPosts,
+  saveCommunityPosts,
+  togglePostLike,
+  type CommunityPost,
+} from './utils/communityStore';
+import { getAchievementBadges } from './utils/dailyChallenges';
+import {
   filterVisibleNotifications,
   loadNotificationPrefs,
   loadNotifications,
@@ -34,7 +44,7 @@ import {
   type NotificationPreferences,
 } from './utils/notificationsStore';
 
-type ActiveTab = 'home' | 'explore' | 'videos' | 'practice' | 'progress';
+type ActiveTab = 'home' | 'explore' | 'videos' | 'practice' | 'community' | 'progress';
 
 type OverlayRoute =
   | { kind: 'none' }
@@ -52,6 +62,7 @@ export const App: React.FC = () => {
   const [notifications, setNotifications] = useState<MoviraNotification[]>(() => loadNotifications());
   const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences>(() => loadNotificationPrefs());
   const [showNotifsModal, setShowNotifsModal] = useState(false);
+  const [communityPosts, setCommunityPosts] = useState<CommunityPost[]>(() => loadCommunityPosts());
 
   useEffect(() => {
     persistState(state);
@@ -64,6 +75,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     saveNotificationPrefs(notifPrefs);
   }, [notifPrefs]);
+
+  useEffect(() => {
+    saveCommunityPosts(communityPosts);
+  }, [communityPosts]);
 
   const unreadCount = filterVisibleNotifications(notifications, notifPrefs).filter(
     (n) => !n.read,
@@ -269,6 +284,7 @@ export const App: React.FC = () => {
             }}
             onOpenPractice={() => setActiveTab('practice')}
             onOpenVideos={() => setActiveTab('videos')}
+            onOpenCommunity={() => setActiveTab('community')}
             onOpenProgress={() => setActiveTab('progress')}
           />
         );
@@ -313,6 +329,30 @@ export const App: React.FC = () => {
             onLogPractice={logPractice}
           />
         );
+      case 'community': {
+        const unlockedBadges = getAchievementBadges({
+          completedStepIds: state.completedStepIds,
+          completedDailyDates: state.completedDailyDates,
+          totalPracticeMinutes: totalMinutes,
+          quizBestScore: state.quizBestScore,
+        }).filter((b) => b.unlocked);
+        return (
+          <CommunityPage
+            user={user}
+            posts={communityPosts}
+            unlockedBadges={unlockedBadges}
+            onCreatePost={(params) =>
+              setCommunityPosts((prev) => createCommunityPost(prev, params))
+            }
+            onToggleLike={(postId) =>
+              setCommunityPosts((prev) => togglePostLike(prev, postId))
+            }
+            onAddComment={(postId, authorName, text) =>
+              setCommunityPosts((prev) => addPostComment(prev, postId, authorName, text))
+            }
+          />
+        );
+      }
       case 'progress':
         return (
           <ProgressPage
@@ -417,6 +457,16 @@ export const App: React.FC = () => {
                   <Music size={19} />
                 </span>
                 Practice
+              </button>
+              <button
+                type="button"
+                className={`nav-item ${activeTab === 'community' ? 'active' : ''}`}
+                onClick={() => setActiveTab('community')}
+              >
+                <span className="nav-pill">
+                  <Users size={19} />
+                </span>
+                Community
               </button>
               <button
                 type="button"

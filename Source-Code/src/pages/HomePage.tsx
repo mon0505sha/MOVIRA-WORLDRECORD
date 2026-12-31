@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Award,
-  BarChart3,
   Bell,
   CheckCircle2,
   Clock,
@@ -12,6 +11,7 @@ import {
   Music,
   Play,
   Sparkles,
+  Users,
   Zap,
 } from 'lucide-react';
 import { PhotoLightboxModal, VideoPlayerModal } from '../components/MediaViewerModal';
@@ -53,6 +53,7 @@ interface HomePageProps {
   onExploreRegion: (region: DanceRegion | null) => void;
   onOpenPractice: () => void;
   onOpenVideos: () => void;
+  onOpenCommunity: () => void;
   onOpenProgress: () => void;
 }
 
@@ -78,6 +79,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onExploreRegion,
   onOpenPractice,
   onOpenVideos,
+  onOpenCommunity,
   onOpenProgress,
 }) => {
   const [activeVideo, setActiveVideo] = useState<FolkVideoItem | null>(null);
@@ -294,10 +296,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           onClick={onOpenPractice}
         />
         <QuickNavTile
-          icon={<BarChart3 size={18} color="var(--success)" />}
-          label="Progress"
+          icon={<Users size={18} color="var(--success)" />}
+          label="Community"
           bg="rgba(42, 123, 76, 0.14)"
-          onClick={onOpenProgress}
+          onClick={onOpenCommunity}
         />
       </div>
 

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Bookmark, Check, Gauge, Music, Play, PlusCircle, Signal } from 'lucide-react';
+import { ArrowLeft, Bookmark, Check, Film, Gauge, Music, Play, PlusCircle, Signal } from 'lucide-react';
+import { VideoPlayerModal } from '../components/MediaViewerModal';
+import { POPULAR_FOLK_VIDEOS } from '../data/mediaCatalog';
 import type { FolkDance } from '../models/danceModels';
 import { computeDanceProgress } from '../state/moviraStore';
 
@@ -23,8 +25,11 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
   onLogPractice,
 }) => {
   const [showLogModal, setShowLogModal] = useState(false);
+  const [showVideoModal, setShowVideoModal] = useState(false);
   const [minutes, setMinutes] = useState(15);
   const [notes, setNotes] = useState('');
+
+  const matchingVideo = POPULAR_FOLK_VIDEOS.find((v) => v.danceId === dance.id);
 
   const progress = computeDanceProgress(dance, completedStepIds);
   const completedCount = dance.steps.filter((s) => completedStepIds.includes(s.id)).length;
@@ -115,8 +120,17 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
               style={{ flex: 1, background: dance.accentColor }}
               onClick={() => onStartLesson(nextStepIndex)}
             >
-              <Play size={16} fill="currentColor" /> Start Guided Lesson
+              <Play size={16} fill="currentColor" /> Start Lesson
             </button>
+            {matchingVideo && (
+              <button
+                type="button"
+                className="btn btn-tonal"
+                onClick={() => setShowVideoModal(true)}
+              >
+                <Film size={16} /> Watch Video
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-outline"
@@ -207,6 +221,14 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
           </div>
         </div>
       </div>
+
+      {showVideoModal && matchingVideo && (
+        <VideoPlayerModal
+          video={matchingVideo}
+          onClose={() => setShowVideoModal(false)}
+          onOpenDanceLesson={() => onStartLesson(nextStepIndex)}
+        />
+      )}
 
       {/* Practice Log Modal */}
       {showLogModal && (

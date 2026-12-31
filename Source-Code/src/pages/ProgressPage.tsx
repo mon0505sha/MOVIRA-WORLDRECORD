@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Bookmark, ChevronRight, Moon, Music, Sun, Monitor, Trash2 } from 'lucide-react';
+import { Bookmark, ChevronRight, LogOut, Moon, Music, Sun, Monitor, Trash2, UserCheck } from 'lucide-react';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import type { FolkDance, PracticeLogEntry, ThemePreference } from '../models/danceModels';
+import type { AuthUser } from '../state/authStore';
 import { computeDanceProgress, computeTotalSteps } from '../state/moviraStore';
 
 interface ProgressPageProps {
+  user: AuthUser | null;
   completedStepIds: string[];
   bookmarkedDanceIds: string[];
   practiceLogs: PracticeLogEntry[];
@@ -14,9 +16,11 @@ interface ProgressPageProps {
   onChangeTheme: (pref: ThemePreference) => void;
   onOpenDance: (dance: FolkDance) => void;
   onResetProgress: () => void;
+  onSignOut: () => void;
 }
 
 export const ProgressPage: React.FC<ProgressPageProps> = ({
+  user,
   completedStepIds,
   bookmarkedDanceIds,
   practiceLogs,
@@ -26,6 +30,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   onChangeTheme,
   onOpenDance,
   onResetProgress,
+  onSignOut,
 }) => {
   const [confirmingReset, setConfirmingReset] = useState(false);
 
@@ -36,6 +41,47 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   return (
     <div className="page-scroll">
       <h1 style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 900 }}>Your Progress</h1>
+
+      {/* Dancer Profile Card */}
+      <div
+        className="card"
+        style={{
+          padding: '14px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          marginBottom: 14,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div
+            style={{
+              width: 42,
+              height: 42,
+              borderRadius: '50%',
+              background: 'var(--primary-soft)',
+              color: 'var(--primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 900,
+              fontSize: 16,
+            }}
+          >
+            {user ? user.name.charAt(0).toUpperCase() : <UserCheck size={18} />}
+          </div>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 15 }}>{user ? user.name : 'Guest Dancer'}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              {user ? user.email : 'Sign in to save your profile'}
+            </div>
+          </div>
+        </div>
+        <button type="button" className="btn btn-outline" style={{ padding: '8px 12px' }} onClick={onSignOut}>
+          <LogOut size={15} /> {user ? 'Sign Out' : 'Sign In'}
+        </button>
+      </div>
 
       {/* Overall Mastery Card */}
       <div className="card" style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 18, marginBottom: 18 }}>

@@ -3,12 +3,14 @@ import { BarChart3, Compass, Home, Music } from 'lucide-react';
 import { SplashScreen } from './components/SplashScreen';
 import { FOLK_DANCE_CATALOG } from './data/folkDanceCatalog';
 import type { DanceRegion, FolkDance, ThemePreference } from './models/danceModels';
+import { AuthPages } from './pages/AuthPages';
 import { DanceDetailPage } from './pages/DanceDetailPage';
 import { ExplorePage } from './pages/ExplorePage';
 import { HomePage } from './pages/HomePage';
 import { LessonPlayerPage } from './pages/LessonPlayerPage';
 import { PracticeStudioPage } from './pages/PracticeStudioPage';
 import { ProgressPage } from './pages/ProgressPage';
+import { clearActiveSession, loadActiveSession, type AuthUser } from './state/authStore';
 import {
   clearPersistedProgress,
   computeStreakDays,
@@ -28,6 +30,8 @@ type OverlayRoute =
 
 export const App: React.FC = () => {
   const [showSplash, setShowSplash] = useState(true);
+  const [user, setUser] = useState<AuthUser | null>(() => loadActiveSession());
+  const [isGuest, setIsGuest] = useState(false);
   const [state, setState] = useState<MoviraStateSnapshot>(() => loadInitialState());
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [exploreRegion, setExploreRegion] = useState<DanceRegion | null>(null);
@@ -198,6 +202,7 @@ export const App: React.FC = () => {
       case 'progress':
         return (
           <ProgressPage
+            user={user}
             completedStepIds={state.completedStepIds}
             bookmarkedDanceIds={state.bookmarkedDanceIds}
             practiceLogs={state.practiceLogs}
@@ -209,59 +214,78 @@ export const App: React.FC = () => {
             }
             onOpenDance={openDance}
             onResetProgress={handleReset}
+            onSignOut={() => {
+              clearActiveSession();
+              setUser(null);
+              setIsGuest(false);
+            }}
           />
         );
     }
   };
 
+  const isAuthenticatedOrGuest = Boolean(user) || isGuest;
+
   return (
     <div className="app-shell">
       {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
-      {renderContent()}
+      {!isAuthenticatedOrGuest ? (
+        <AuthPages
+          onAuthenticated={(authedUser) => {
+            setUser(authedUser);
+            setIsGuest(false);
+          }}
+          onContinueAsGuest={() => setIsGuest(true)}
+        />
+      ) : (
+        <>
+          {renderContent()}
 
-      {overlay.kind === 'none' && (
-        <nav className="bottom-nav" aria-label="Primary navigation">
-          <button
-            type="button"
-            className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
-            onClick={() => setActiveTab('home')}
-          >
-            <span className="nav-pill">
-              <Home size={19} />
-            </span>
-            Home
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${activeTab === 'explore' ? 'active' : ''}`}
-            onClick={() => setActiveTab('explore')}
-          >
-            <span className="nav-pill">
-              <Compass size={19} />
-            </span>
-            Explore
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${activeTab === 'practice' ? 'active' : ''}`}
-            onClick={() => setActiveTab('practice')}
-          >
-            <span className="nav-pill">
-              <Music size={19} />
-            </span>
-            Practice
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${activeTab === 'progress' ? 'active' : ''}`}
-            onClick={() => setActiveTab('progress')}
-          >
-            <span className="nav-pill">
-              <BarChart3 size={19} />
-            </span>
-            Progress
-          </button>
-        </nav>
+          {overlay.kind === 'none' && (
+            <nav className="bottom-nav" aria-label="Primary navigation">
+              <button
+                type="button"
+                className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
+                onClick={() => setActiveTab('home')}
+              >
+                <span className="nav-pill">
+                  <Home size={19} />
+                </span>
+                Home
+              </button>
+              <button
+                type="button"
+                className={`nav-item ${activeTab === 'explore' ? 'active' : ''}`}
+                onClick={() => setActiveTab('explore')}
+              >
+                <span className="nav-pill">
+                  <Compass size={19} />
+                </span>
+                Explore
+              </button>
+              <button
+                type="button"
+                className={`nav-item ${activeTab === 'practice' ? 'active' : ''}`}
+                onClick={() => setActiveTab('practice')}
+              >
+                <span className="nav-pill">
+                  <Music size={19} />
+                </span>
+                Practice
+              </button>
+              <button
+                type="button"
+                className={`nav-item ${activeTab === 'progress' ? 'active' : ''}`}
+                onClick={() => setActiveTab('progress')}
+              >
+                <span className="nav-pill">
+                  <BarChart3 size={19} />
+                </span>
+                Progress
+              </button>
+            </nav>
+          )}
+        </>
       )}
     </div>
   );

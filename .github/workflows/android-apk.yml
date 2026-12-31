@@ -28,8 +28,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
 
       - name: Install dependencies, test, build & sync Capacitor
         working-directory: Source-Code
@@ -40,13 +42,13 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Generate release keystore & build APK
+      - name: Generate release keystore & build signed APK
         working-directory: Source-Code/android
         run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           keytool -genkey -v -keystore movira-release.keystore -alias movira -keyalg RSA -keysize 2048 -validity 10000 -storepass movira2026 -keypass movira2026 -dname "CN=Movira, OU=FolkDance, O=Movira, L=Chennai, S=TN, C=IN"
           printf "storeFile=movira-release.keystore\nstorePassword=movira2026\nkeyAlias=movira\nkeyPassword=movira2026\n" > keystore.properties
-          gradle wrapper --gradle-version 8.11.1
-          ./gradlew assembleRelease
+          gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/MOVIRA.apk
 
       - name: Upload MOVIRA.apk artifact

@@ -6,6 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     androidScheme: 'https',
+    hostname: 'movira.academy',
   },
   android: {
     backgroundColor: '#FCF8F4',

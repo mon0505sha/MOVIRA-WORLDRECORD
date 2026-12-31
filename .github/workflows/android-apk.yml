@@ -28,11 +28,6 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Setup Gradle 8.11.1
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.11.1
-
       - name: Install dependencies, test, build & sync Capacitor
         working-directory: Source-Code
         run: |
@@ -52,7 +47,8 @@ jobs:
       - name: Build signed release APK
         working-directory: Source-Code/android
         run: |
-          gradle assembleRelease --no-daemon
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/MOVIRA.apk
 
       - name: Upload MOVIRA.apk artifact

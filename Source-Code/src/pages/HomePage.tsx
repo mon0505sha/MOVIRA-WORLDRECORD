@@ -37,9 +37,22 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="page-scroll">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: 28, fontWeight: 900, letterSpacing: -0.5 }}>Movira</h1>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>Folk Dance Academy</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img
+            src="./movira-logo.png"
+            alt="Movira logo"
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              objectFit: 'cover',
+              boxShadow: '0 4px 12px rgba(184, 59, 46, 0.25)',
+            }}
+          />
+          <div>
+            <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, letterSpacing: -0.5 }}>Movira</h1>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>Folk Dance Academy</div>
+          </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <span

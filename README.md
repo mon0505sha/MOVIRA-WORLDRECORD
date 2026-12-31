@@ -1,5 +1,9 @@
 # Movira — Folk Dance Learning Academy
 
+<p align="center">
+  <img src="assets/movira-logo.png" alt="Movira Logo" width="180" />
+</p>
+
 > **Platform:** Android (Capacitor + React + TypeScript + Vite)  
 > **Package ID:** `com.movira.folkdance`  
 > **Repository:** `https://github.com/mon0505sha/MOVIRA-WORLDRECORD`

@@ -50,7 +50,8 @@ jobs:
           fi
           keytool -genkey -v -keystore movira-release.keystore -alias movira -keyalg RSA -keysize 2048 -validity 10000 -storepass movira2026 -keypass movira2026 -dname "CN=Movira, OU=FolkDance, O=Movira, L=Chennai, S=TN, C=IN"
           printf "storeFile=movira-release.keystore\nstorePassword=movira2026\nkeyAlias=movira\nkeyPassword=movira2026\n" > keystore.properties
-          gradle assembleRelease --no-daemon
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/MOVIRA.apk
 
       - name: Upload MOVIRA.apk artifact

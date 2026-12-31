@@ -38,6 +38,7 @@ interface ExplorePageProps {
   initialRegion: DanceRegion | null;
   onToggleBookmark: (danceId: string) => void;
   onOpenDance: (dance: FolkDance) => void;
+  onWatchVideo: (videoId: string) => void;
   onOpenLesson: (dance: FolkDance, stepIndex: number) => void;
 }
 
@@ -47,6 +48,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   initialRegion,
   onToggleBookmark,
   onOpenDance,
+  onWatchVideo,
   onOpenLesson,
 }) => {
   const [query, setQuery] = useState('');
@@ -80,6 +82,7 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
 
   const handleResultTap = (item: SmartSearchResult) => {
     if (item.video) {
+      onWatchVideo(item.video.id);
       setActiveVideo(item.video);
       return;
     }

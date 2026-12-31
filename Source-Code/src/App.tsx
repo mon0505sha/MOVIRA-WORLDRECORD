@@ -19,6 +19,7 @@ import {
   computeTotalXp,
   loadInitialState,
   persistState,
+  prependUniqueId,
   toggleIdInList,
   type MoviraStateSnapshot,
 } from './state/moviraStore';
@@ -63,14 +64,29 @@ export const App: React.FC = () => {
   const streakDays = computeStreakDays(state.practiceLogs);
 
   const openDance = (dance: FolkDance) => {
-    setState((prev) => ({ ...prev, lastDanceId: dance.id }));
+    setState((prev) => ({
+      ...prev,
+      lastDanceId: dance.id,
+      enrolledDanceIds: prependUniqueId(prev.enrolledDanceIds, dance.id, 17),
+    }));
     setOverlay({ kind: 'detail', danceId: dance.id });
   };
 
   const resumeLesson = (dance: FolkDance) => {
     const nextIdx = dance.steps.findIndex((s) => !state.completedStepIds.includes(s.id));
-    setState((prev) => ({ ...prev, lastDanceId: dance.id }));
+    setState((prev) => ({
+      ...prev,
+      lastDanceId: dance.id,
+      enrolledDanceIds: prependUniqueId(prev.enrolledDanceIds, dance.id, 17),
+    }));
     setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex: nextIdx >= 0 ? nextIdx : 0 });
+  };
+
+  const recordWatchedVideo = (videoId: string) => {
+    setState((prev) => ({
+      ...prev,
+      recentlyWatchedVideoIds: prependUniqueId(prev.recentlyWatchedVideoIds, videoId, 10),
+    }));
   };
 
   const toggleBookmark = (danceId: string) => {
@@ -137,6 +153,8 @@ export const App: React.FC = () => {
     setState((prev) => ({
       ...prev,
       completedStepIds: [],
+      enrolledDanceIds: ['bharathanatyam', 'bhangra'],
+      recentlyWatchedVideoIds: [],
       bookmarkedDanceIds: [],
       favoriteVideoIds: [],
       favoritePhotoIds: [],
@@ -176,6 +194,7 @@ export const App: React.FC = () => {
           onToggleBookmark={() => toggleBookmark(dance.id)}
           onToggleFavoriteStep={toggleFavoriteStep}
           onToggleFavoriteVideo={toggleFavoriteVideo}
+          onWatchVideo={recordWatchedVideo}
           onStartLesson={(stepIndex) =>
             setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex })
           }
@@ -199,6 +218,7 @@ export const App: React.FC = () => {
             continueDance={continueDance}
             onOpenDance={openDance}
             onResumeLesson={resumeLesson}
+            onWatchVideo={recordWatchedVideo}
             onToggleFavoriteVideo={toggleFavoriteVideo}
             onToggleFavoritePhoto={toggleFavoritePhoto}
             onExploreRegion={(region) => {
@@ -218,8 +238,13 @@ export const App: React.FC = () => {
             initialRegion={exploreRegion}
             onToggleBookmark={toggleBookmark}
             onOpenDance={openDance}
+            onWatchVideo={recordWatchedVideo}
             onOpenLesson={(dance, stepIndex) => {
-              setState((prev) => ({ ...prev, lastDanceId: dance.id }));
+              setState((prev) => ({
+                ...prev,
+                lastDanceId: dance.id,
+                enrolledDanceIds: prependUniqueId(prev.enrolledDanceIds, dance.id, 17),
+              }));
               setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex });
             }}
           />
@@ -229,6 +254,7 @@ export const App: React.FC = () => {
           <VideoLibraryPage
             favoriteVideoIds={state.favoriteVideoIds}
             onToggleFavoriteVideo={toggleFavoriteVideo}
+            onWatchVideo={recordWatchedVideo}
             onOpenDanceLesson={resumeLesson}
           />
         );
@@ -250,6 +276,8 @@ export const App: React.FC = () => {
           <ProgressPage
             user={user}
             completedStepIds={state.completedStepIds}
+            enrolledDanceIds={state.enrolledDanceIds}
+            recentlyWatchedVideoIds={state.recentlyWatchedVideoIds}
             bookmarkedDanceIds={state.bookmarkedDanceIds}
             favoriteVideoIds={state.favoriteVideoIds}
             favoritePhotoIds={state.favoritePhotoIds}
@@ -263,9 +291,14 @@ export const App: React.FC = () => {
             }
             onOpenDance={openDance}
             onOpenLesson={(dance, stepIndex) => {
-              setState((prev) => ({ ...prev, lastDanceId: dance.id }));
+              setState((prev) => ({
+                ...prev,
+                lastDanceId: dance.id,
+                enrolledDanceIds: prependUniqueId(prev.enrolledDanceIds, dance.id, 17),
+              }));
               setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex });
             }}
+            onWatchVideo={recordWatchedVideo}
             onToggleBookmark={toggleBookmark}
             onToggleFavoriteVideo={toggleFavoriteVideo}
             onToggleFavoritePhoto={toggleFavoritePhoto}
@@ -348,7 +381,7 @@ export const App: React.FC = () => {
                 <span className="nav-pill">
                   <BarChart3 size={19} />
                 </span>
-                Progress
+                My Learning
               </button>
             </nav>
           )}

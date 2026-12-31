@@ -2,19 +2,23 @@ import React, { useState } from 'react';
 import {
   Bookmark,
   BookOpen,
+  CheckCircle2,
   ChevronRight,
   Film,
+  GraduationCap,
   Heart,
   Image as ImageIcon,
   LogOut,
   Monitor,
   Moon,
   Music,
+  Play,
   Sun,
   Trash2,
   UserCheck,
 } from 'lucide-react';
 import { PhotoLightboxModal, VideoPlayerModal } from '../components/MediaViewerModal';
+import { MiniAiMentor } from '../components/MiniAiMentor';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import {
   FOLK_PHOTO_GALLERY,
@@ -30,6 +34,8 @@ type FavTab = 'all' | 'dances' | 'tutorials' | 'videos' | 'images';
 interface ProgressPageProps {
   user: AuthUser | null;
   completedStepIds: string[];
+  enrolledDanceIds: string[];
+  recentlyWatchedVideoIds: string[];
   bookmarkedDanceIds: string[];
   favoriteVideoIds: string[];
   favoritePhotoIds: string[];
@@ -41,6 +47,7 @@ interface ProgressPageProps {
   onChangeTheme: (pref: ThemePreference) => void;
   onOpenDance: (dance: FolkDance) => void;
   onOpenLesson: (dance: FolkDance, stepIndex: number) => void;
+  onWatchVideo: (videoId: string) => void;
   onToggleBookmark: (danceId: string) => void;
   onToggleFavoriteVideo: (videoId: string) => void;
   onToggleFavoritePhoto: (photoId: string) => void;
@@ -52,6 +59,8 @@ interface ProgressPageProps {
 export const ProgressPage: React.FC<ProgressPageProps> = ({
   user,
   completedStepIds,
+  enrolledDanceIds,
+  recentlyWatchedVideoIds,
   bookmarkedDanceIds,
   favoriteVideoIds,
   favoritePhotoIds,
@@ -63,6 +72,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   onChangeTheme,
   onOpenDance,
   onOpenLesson,
+  onWatchVideo,
   onToggleBookmark,
   onToggleFavoriteVideo,
   onToggleFavoritePhoto,
@@ -78,6 +88,16 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   const totalSteps = computeTotalSteps();
   const overallPct = totalSteps === 0 ? 0 : Math.round((completedStepIds.length / totalSteps) * 100);
 
+  const enrolledDances = FOLK_DANCE_CATALOG.filter((d) => enrolledDanceIds.includes(d.id));
+  const completedTutorials = FOLK_DANCE_CATALOG.flatMap((d) =>
+    d.steps
+      .map((s, idx) => ({ dance: d, step: s, stepIndex: idx }))
+      .filter((item) => completedStepIds.includes(item.step.id)),
+  );
+  const recentVideos = recentlyWatchedVideoIds
+    .map((id) => POPULAR_FOLK_VIDEOS.find((v) => v.id === id))
+    .filter((v): v is FolkVideoItem => Boolean(v));
+
   const favDances = FOLK_DANCE_CATALOG.filter((d) => bookmarkedDanceIds.includes(d.id));
   const favVideos = POPULAR_FOLK_VIDEOS.filter((v) => favoriteVideoIds.includes(v.id));
   const favPhotos = FOLK_PHOTO_GALLERY.filter((p) => favoritePhotoIds.includes(p.id));
@@ -92,7 +112,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
 
   return (
     <div className="page-scroll">
-      <h1 style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 900 }}>Favourites & Progress</h1>
+      <h1 style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 900 }}>My Learning & AI Mentor</h1>
 
       {/* Dancer Profile Card */}
       <div
@@ -172,6 +192,136 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Mini-AI Folk Dance Mentor */}
+      <MiniAiMentor onOpenDance={onOpenDance} />
+
+      {/* Enrolled Lessons */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Enrolled Lessons</h2>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>
+          {enrolledDances.length} active
+        </span>
+      </div>
+      <div className="h-scroll" style={{ marginBottom: 18 }}>
+        {enrolledDances.map((dance) => {
+          const p = Math.round(computeDanceProgress(dance, completedStepIds) * 100);
+          return (
+            <div
+              key={`enrolled-${dance.id}`}
+              className="card card-interactive"
+              onClick={() => onOpenDance(dance)}
+              style={{ minWidth: 210, maxWidth: 210, padding: 14, cursor: 'pointer' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <div
+                  className="icon-badge"
+                  style={{ width: 32, height: 32, borderRadius: 10, background: dance.accentColor, color: '#fff', boxShadow: 'none' }}
+                >
+                  <GraduationCap size={16} />
+                </div>
+                <div style={{ fontWeight: 800, fontSize: 14 }}>{dance.name}</div>
+              </div>
+              <div className="progress-track" style={{ marginBottom: 6 }}>
+                <div className="progress-fill" style={{ width: `${p}%`, background: dance.accentColor }} />
+              </div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
+                {p}% complete • {dance.steps.length} lessons
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Completed Tutorials */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Completed Tutorials</h2>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--success)' }}>
+          {completedTutorials.length} mastered
+        </span>
+      </div>
+      {completedTutorials.length === 0 ? (
+        <div className="card" style={{ padding: 14, marginBottom: 18, fontSize: 13, color: 'var(--text-muted)' }}>
+          Complete any step in the Lesson Player to see your mastered tutorials here.
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
+          {completedTutorials.slice(0, 5).map(({ dance, step, stepIndex }) => (
+            <div
+              key={`done-${step.id}`}
+              className="card card-interactive"
+              onClick={() => onOpenLesson(dance, stepIndex)}
+              style={{ padding: '11px 14px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+            >
+              <div
+                className="icon-badge"
+                style={{ background: 'rgba(42, 123, 76, 0.14)', color: 'var(--success)', boxShadow: 'none' }}
+              >
+                <CheckCircle2 size={17} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 800, fontSize: 14 }}>{step.title}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                  {dance.name} • {step.difficulty}
+                </div>
+              </div>
+              <Play size={16} color={dance.accentColor} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Recently Watched Videos */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Recently Watched Videos</h2>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>
+          {recentVideos.length} watched
+        </span>
+      </div>
+      {recentVideos.length === 0 ? (
+        <div className="card" style={{ padding: 14, marginBottom: 18, fontSize: 13, color: 'var(--text-muted)' }}>
+          Videos you watch in Movira will appear here for quick replay.
+        </div>
+      ) : (
+        <div className="h-scroll" style={{ marginBottom: 18 }}>
+          {recentVideos.map((vid) => (
+            <div
+              key={`rec-${vid.id}`}
+              className="card card-interactive"
+              onClick={() => {
+                onWatchVideo(vid.id);
+                setActiveVideo(vid);
+              }}
+              style={{ minWidth: 210, maxWidth: 210, overflow: 'hidden', cursor: 'pointer' }}
+            >
+              <div style={{ position: 'relative', height: 100, background: vid.accentColor }}>
+                <img
+                  src={vid.thumbnailUrl}
+                  alt={vid.title}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'rgba(0,0,0,0.28)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#fff',
+                  }}
+                >
+                  <Play size={22} fill="#fff" />
+                </div>
+              </div>
+              <div style={{ padding: 10 }}>
+                <div style={{ fontWeight: 800, fontSize: 12, lineHeight: 1.3 }}>{vid.title}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{vid.duration}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* My Favourites Manager */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>

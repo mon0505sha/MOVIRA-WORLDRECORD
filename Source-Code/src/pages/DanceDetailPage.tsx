@@ -32,6 +32,7 @@ interface DanceDetailPageProps {
   onToggleBookmark: () => void;
   onToggleFavoriteStep: (stepId: string) => void;
   onToggleFavoriteVideo: (videoId: string) => void;
+  onWatchVideo: (videoId: string) => void;
   onStartLesson: (stepIndex: number) => void;
   onLogPractice: (minutes: number, notes: string) => void;
 }
@@ -46,6 +47,7 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
   onToggleBookmark,
   onToggleFavoriteStep,
   onToggleFavoriteVideo,
+  onWatchVideo,
   onStartLesson,
   onLogPractice,
 }) => {
@@ -156,7 +158,10 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
               <button
                 type="button"
                 className="btn btn-tonal"
-                onClick={() => setShowVideoModal(true)}
+                onClick={() => {
+                  onWatchVideo(matchingVideo.id);
+                  setShowVideoModal(true);
+                }}
               >
                 <Film size={16} /> Watch Video
               </button>

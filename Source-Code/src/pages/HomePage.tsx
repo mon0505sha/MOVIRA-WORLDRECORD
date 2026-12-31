@@ -37,6 +37,7 @@ interface HomePageProps {
   continueDance: FolkDance;
   onOpenDance: (dance: FolkDance) => void;
   onResumeLesson: (dance: FolkDance) => void;
+  onWatchVideo: (videoId: string) => void;
   onToggleFavoriteVideo: (videoId: string) => void;
   onToggleFavoritePhoto: (photoId: string) => void;
   onExploreRegion: (region: DanceRegion | null) => void;
@@ -57,6 +58,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   continueDance,
   onOpenDance,
   onResumeLesson,
+  onWatchVideo,
   onToggleFavoriteVideo,
   onToggleFavoritePhoto,
   onExploreRegion,
@@ -330,7 +332,10 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div
               key={vid.id}
               className="card card-interactive"
-              onClick={() => setActiveVideo(vid)}
+              onClick={() => {
+                onWatchVideo(vid.id);
+                setActiveVideo(vid);
+              }}
               style={{ minWidth: 244, maxWidth: 244, overflow: 'hidden', cursor: 'pointer' }}
             >
               <div

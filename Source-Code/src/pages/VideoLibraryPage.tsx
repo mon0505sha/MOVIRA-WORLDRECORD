@@ -17,12 +17,14 @@ const CATEGORIES: VideoCategory[] = [
 interface VideoLibraryPageProps {
   favoriteVideoIds: string[];
   onToggleFavoriteVideo: (videoId: string) => void;
+  onWatchVideo: (videoId: string) => void;
   onOpenDanceLesson: (dance: FolkDance) => void;
 }
 
 export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
   favoriteVideoIds,
   onToggleFavoriteVideo,
+  onWatchVideo,
   onOpenDanceLesson,
 }) => {
   const [query, setQuery] = useState('');
@@ -165,7 +167,10 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
               <div
                 key={vid.id}
                 className="card card-interactive"
-                onClick={() => setActiveVideo(vid)}
+                onClick={() => {
+                  onWatchVideo(vid.id);
+                  setActiveVideo(vid);
+                }}
                 style={{ overflow: 'hidden', cursor: 'pointer' }}
               >
                 <div

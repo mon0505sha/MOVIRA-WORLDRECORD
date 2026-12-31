@@ -3,6 +3,8 @@ import type { FolkDance, PracticeLogEntry, ThemePreference } from '../models/dan
 
 const STORAGE_KEYS = {
   completedSteps: 'movira_completed_steps',
+  enrolledDances: 'movira_enrolled_dances',
+  recentVideos: 'movira_recent_videos',
   bookmarks: 'movira_bookmarks',
   favoriteVideos: 'movira_fav_videos',
   favoritePhotos: 'movira_fav_photos',
@@ -15,6 +17,8 @@ const STORAGE_KEYS = {
 
 export interface MoviraStateSnapshot {
   completedStepIds: string[];
+  enrolledDanceIds: string[];
+  recentlyWatchedVideoIds: string[];
   bookmarkedDanceIds: string[];
   favoriteVideoIds: string[];
   favoritePhotoIds: string[];
@@ -29,6 +33,8 @@ export function loadInitialState(): MoviraStateSnapshot {
   if (typeof window === 'undefined' || !window.localStorage) {
     return {
       completedStepIds: [],
+      enrolledDanceIds: ['bharathanatyam', 'bhangra'],
+      recentlyWatchedVideoIds: [],
       bookmarkedDanceIds: [],
       favoriteVideoIds: [],
       favoritePhotoIds: [],
@@ -50,6 +56,8 @@ export function loadInitialState(): MoviraStateSnapshot {
   };
 
   const completedStepIds = readJson<string[]>(STORAGE_KEYS.completedSteps, []);
+  const enrolledDanceIds = readJson<string[]>(STORAGE_KEYS.enrolledDances, ['bharathanatyam', 'bhangra']);
+  const recentlyWatchedVideoIds = readJson<string[]>(STORAGE_KEYS.recentVideos, []);
   const bookmarkedDanceIds = readJson<string[]>(STORAGE_KEYS.bookmarks, []);
   const favoriteVideoIds = readJson<string[]>(STORAGE_KEYS.favoriteVideos, []);
   const favoritePhotoIds = readJson<string[]>(STORAGE_KEYS.favoritePhotos, []);
@@ -63,6 +71,8 @@ export function loadInitialState(): MoviraStateSnapshot {
 
   return {
     completedStepIds,
+    enrolledDanceIds,
+    recentlyWatchedVideoIds,
     bookmarkedDanceIds,
     favoriteVideoIds,
     favoritePhotoIds,
@@ -78,6 +88,8 @@ export function persistState(snapshot: MoviraStateSnapshot): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
     window.localStorage.setItem(STORAGE_KEYS.completedSteps, JSON.stringify(snapshot.completedStepIds));
+    window.localStorage.setItem(STORAGE_KEYS.enrolledDances, JSON.stringify(snapshot.enrolledDanceIds));
+    window.localStorage.setItem(STORAGE_KEYS.recentVideos, JSON.stringify(snapshot.recentlyWatchedVideoIds));
     window.localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(snapshot.bookmarkedDanceIds));
     window.localStorage.setItem(STORAGE_KEYS.favoriteVideos, JSON.stringify(snapshot.favoriteVideoIds));
     window.localStorage.setItem(STORAGE_KEYS.favoritePhotos, JSON.stringify(snapshot.favoritePhotoIds));
@@ -159,4 +171,8 @@ export function computeStreakDays(logs: PracticeLogEntry[]): number {
 
 export function toggleIdInList(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
+}
+
+export function prependUniqueId(list: string[], id: string, maxItems = 8): string[] {
+  return [id, ...list.filter((item) => item !== id)].slice(0, maxItems);
 }

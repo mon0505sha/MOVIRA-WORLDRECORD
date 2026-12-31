@@ -6,6 +6,7 @@ import {
   computeTotalPracticeMinutes,
   computeTotalSteps,
   computeTotalXp,
+  prependUniqueId,
   toggleIdInList,
 } from './moviraStore';
 
@@ -45,5 +46,10 @@ describe('Movira Folk Dance Catalog & Progress Store', () => {
     expect(favVideos).toEqual(['vid_bharathanatyam']);
     favVideos = toggleIdInList(favVideos, 'vid_bharathanatyam');
     expect(favVideos).toEqual([]);
+
+    let recent = prependUniqueId(['vid_garba'], 'vid_bharathanatyam');
+    expect(recent).toEqual(['vid_bharathanatyam', 'vid_garba']);
+    recent = prependUniqueId(recent, 'vid_garba');
+    expect(recent).toEqual(['vid_garba', 'vid_bharathanatyam']);
   });
 });

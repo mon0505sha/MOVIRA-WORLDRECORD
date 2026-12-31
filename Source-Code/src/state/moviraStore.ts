@@ -3,6 +3,7 @@ import type { FolkDance, PracticeLogEntry, ThemePreference } from '../models/dan
 
 const STORAGE_KEYS = {
   completedSteps: 'movira_completed_steps',
+  completedDailyDates: 'movira_daily_dates',
   enrolledDances: 'movira_enrolled_dances',
   recentVideos: 'movira_recent_videos',
   bookmarks: 'movira_bookmarks',
@@ -17,6 +18,7 @@ const STORAGE_KEYS = {
 
 export interface MoviraStateSnapshot {
   completedStepIds: string[];
+  completedDailyDates: string[];
   enrolledDanceIds: string[];
   recentlyWatchedVideoIds: string[];
   bookmarkedDanceIds: string[];
@@ -33,6 +35,7 @@ export function loadInitialState(): MoviraStateSnapshot {
   if (typeof window === 'undefined' || !window.localStorage) {
     return {
       completedStepIds: [],
+      completedDailyDates: [],
       enrolledDanceIds: ['bharathanatyam', 'bhangra'],
       recentlyWatchedVideoIds: [],
       bookmarkedDanceIds: [],
@@ -56,6 +59,7 @@ export function loadInitialState(): MoviraStateSnapshot {
   };
 
   const completedStepIds = readJson<string[]>(STORAGE_KEYS.completedSteps, []);
+  const completedDailyDates = readJson<string[]>(STORAGE_KEYS.completedDailyDates, []);
   const enrolledDanceIds = readJson<string[]>(STORAGE_KEYS.enrolledDances, ['bharathanatyam', 'bhangra']);
   const recentlyWatchedVideoIds = readJson<string[]>(STORAGE_KEYS.recentVideos, []);
   const bookmarkedDanceIds = readJson<string[]>(STORAGE_KEYS.bookmarks, []);
@@ -71,6 +75,7 @@ export function loadInitialState(): MoviraStateSnapshot {
 
   return {
     completedStepIds,
+    completedDailyDates,
     enrolledDanceIds,
     recentlyWatchedVideoIds,
     bookmarkedDanceIds,
@@ -88,6 +93,7 @@ export function persistState(snapshot: MoviraStateSnapshot): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
     window.localStorage.setItem(STORAGE_KEYS.completedSteps, JSON.stringify(snapshot.completedStepIds));
+    window.localStorage.setItem(STORAGE_KEYS.completedDailyDates, JSON.stringify(snapshot.completedDailyDates));
     window.localStorage.setItem(STORAGE_KEYS.enrolledDances, JSON.stringify(snapshot.enrolledDanceIds));
     window.localStorage.setItem(STORAGE_KEYS.recentVideos, JSON.stringify(snapshot.recentlyWatchedVideoIds));
     window.localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(snapshot.bookmarkedDanceIds));
@@ -134,8 +140,9 @@ export function computeTotalXp(
   completedCount: number,
   practiceMinutes: number,
   quizBestScore: number,
+  dailyChallengeCount = 0,
 ): number {
-  return completedCount * 50 + practiceMinutes * 5 + quizBestScore * 20;
+  return completedCount * 50 + practiceMinutes * 5 + quizBestScore * 20 + dailyChallengeCount * 30;
 }
 
 export function computeStreakDays(logs: PracticeLogEntry[]): number {

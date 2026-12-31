@@ -22,11 +22,17 @@ import {
 } from '../data/mediaCatalog';
 import type { DanceRegion, FolkDance, PracticeLogEntry } from '../models/danceModels';
 import { computeDanceProgress } from '../state/moviraStore';
+import {
+  getDailyActivities,
+  getDailyDanceQuestion,
+  getTodayIsoDate,
+} from '../utils/dailyChallenges';
 
 const REGIONS: DanceRegion[] = ['South Asia', 'Europe', 'Americas', 'Oceania'];
 
 interface HomePageProps {
   completedStepIds: string[];
+  completedDailyDates: string[];
   favoriteVideoIds: string[];
   favoritePhotoIds: string[];
   practiceLogs: PracticeLogEntry[];
@@ -37,6 +43,7 @@ interface HomePageProps {
   continueDance: FolkDance;
   onOpenDance: (dance: FolkDance) => void;
   onResumeLesson: (dance: FolkDance) => void;
+  onCompleteDailyChallenge: (isoDate: string) => void;
   onWatchVideo: (videoId: string) => void;
   onToggleFavoriteVideo: (videoId: string) => void;
   onToggleFavoritePhoto: (photoId: string) => void;
@@ -48,6 +55,7 @@ interface HomePageProps {
 
 export const HomePage: React.FC<HomePageProps> = ({
   completedStepIds,
+  completedDailyDates,
   favoriteVideoIds,
   favoritePhotoIds,
   practiceLogs,
@@ -58,6 +66,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   continueDance,
   onOpenDance,
   onResumeLesson,
+  onCompleteDailyChallenge,
   onWatchVideo,
   onToggleFavoriteVideo,
   onToggleFavoritePhoto,
@@ -68,6 +77,17 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const [activeVideo, setActiveVideo] = useState<FolkVideoItem | null>(null);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+  const [dailyChoice, setDailyChoice] = useState<number | null>(null);
+
+  const todayIso = getTodayIsoDate();
+  const dailyQuestion = getDailyDanceQuestion();
+  const dailyDone = completedDailyDates.includes(todayIso);
+  const dailyActivities = getDailyActivities({
+    todayIso,
+    completedDailyDates,
+    practiceLogs,
+    completedStepIds,
+  });
 
   const totalSteps = FOLK_DANCE_CATALOG.reduce((s, d) => s + d.steps.length, 0);
   const continueProgress = computeDanceProgress(continueDance, completedStepIds);
@@ -269,6 +289,94 @@ export const HomePage: React.FC<HomePageProps> = ({
             {quizBestScore}/{FOLK_QUIZ_QUESTIONS.length}
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Quiz Best</div>
+        </div>
+      </div>
+
+      {/* Daily Challenges & Dance Question */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Daily Challenges</h2>
+        <button
+          type="button"
+          onClick={onOpenProgress}
+          style={{ background: 'none', border: 'none', color: 'var(--primary)', fontWeight: 700, cursor: 'pointer', fontSize: 12 }}
+        >
+          View Badges
+        </button>
+      </div>
+      <div className="card" style={{ padding: 16, marginBottom: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--primary)' }}>
+            DAILY DANCE QUESTION • +30 XP
+          </span>
+          {dailyDone && (
+            <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--success)' }}>✓ Completed</span>
+          )}
+        </div>
+        <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 10, lineHeight: 1.4 }}>
+          {dailyQuestion.question}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
+          {dailyQuestion.options.map((opt, idx) => {
+            const isCorrect = idx === dailyQuestion.correctIndex;
+            const isSelected = dailyChoice === idx;
+            let bg = 'var(--surface-alt)';
+            let border = 'var(--border)';
+            if (dailyDone || dailyChoice !== null) {
+              if (isCorrect) {
+                bg = 'rgba(42, 123, 76, 0.14)';
+                border = 'var(--success)';
+              } else if (isSelected) {
+                bg = 'rgba(198, 40, 40, 0.14)';
+                border = 'var(--danger)';
+              }
+            }
+            return (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => {
+                  if (dailyDone || dailyChoice !== null) return;
+                  setDailyChoice(idx);
+                  if (idx === dailyQuestion.correctIndex) {
+                    onCompleteDailyChallenge(todayIso);
+                  }
+                }}
+                style={{
+                  padding: '9px 10px',
+                  borderRadius: 11,
+                  border: `1px solid ${border}`,
+                  background: bg,
+                  color: 'var(--text)',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  textAlign: 'left',
+                  cursor: dailyDone ? 'default' : 'pointer',
+                }}
+              >
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+
+        {(dailyDone || dailyChoice !== null) && (
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
+            {dailyQuestion.explanation}
+          </div>
+        )}
+
+        <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {dailyActivities.map((act) => (
+            <div key={act.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700 }}>
+                <CheckCircle2 size={15} color={act.completed ? 'var(--success)' : 'var(--text-muted)'} />
+                {act.title}
+              </span>
+              <span style={{ fontWeight: 800, color: act.completed ? 'var(--success)' : 'var(--secondary)' }}>
+                +{act.rewardXp} XP
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 

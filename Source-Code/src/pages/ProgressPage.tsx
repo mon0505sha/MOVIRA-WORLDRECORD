@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import {
+  Award,
   Bookmark,
   BookOpen,
   CheckCircle2,
   ChevronRight,
   Film,
+  Flame,
   GraduationCap,
   Heart,
   Image as ImageIcon,
@@ -15,6 +17,7 @@ import {
   Play,
   Sun,
   Trash2,
+  Trophy,
   UserCheck,
 } from 'lucide-react';
 import { PhotoLightboxModal, VideoPlayerModal } from '../components/MediaViewerModal';
@@ -28,12 +31,14 @@ import {
 import type { FolkDance, PracticeLogEntry, ThemePreference } from '../models/danceModels';
 import type { AuthUser } from '../state/authStore';
 import { computeDanceProgress, computeTotalSteps } from '../state/moviraStore';
+import { getAchievementBadges } from '../utils/dailyChallenges';
 
 type FavTab = 'all' | 'dances' | 'tutorials' | 'videos' | 'images';
 
 interface ProgressPageProps {
   user: AuthUser | null;
   completedStepIds: string[];
+  completedDailyDates: string[];
   enrolledDanceIds: string[];
   recentlyWatchedVideoIds: string[];
   bookmarkedDanceIds: string[];
@@ -42,7 +47,9 @@ interface ProgressPageProps {
   favoriteStepIds: string[];
   practiceLogs: PracticeLogEntry[];
   totalXp: number;
+  streakDays: number;
   totalPracticeMinutes: number;
+  quizBestScore: number;
   themePreference: ThemePreference;
   onChangeTheme: (pref: ThemePreference) => void;
   onOpenDance: (dance: FolkDance) => void;
@@ -59,6 +66,7 @@ interface ProgressPageProps {
 export const ProgressPage: React.FC<ProgressPageProps> = ({
   user,
   completedStepIds,
+  completedDailyDates,
   enrolledDanceIds,
   recentlyWatchedVideoIds,
   bookmarkedDanceIds,
@@ -67,7 +75,9 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   favoriteStepIds,
   practiceLogs,
   totalXp,
+  streakDays,
   totalPracticeMinutes,
+  quizBestScore,
   themePreference,
   onChangeTheme,
   onOpenDance,
@@ -87,6 +97,14 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
 
   const totalSteps = computeTotalSteps();
   const overallPct = totalSteps === 0 ? 0 : Math.round((completedStepIds.length / totalSteps) * 100);
+
+  const badges = getAchievementBadges({
+    completedStepIds,
+    completedDailyDates,
+    totalPracticeMinutes,
+    quizBestScore,
+  });
+  const unlockedCount = badges.filter((b) => b.unlocked).length;
 
   const enrolledDances = FOLK_DANCE_CATALOG.filter((d) => enrolledDanceIds.includes(d.id));
   const completedTutorials = FOLK_DANCE_CATALOG.flatMap((d) =>
@@ -195,6 +213,64 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
 
       {/* Mini-AI Folk Dance Mentor */}
       <MiniAiMentor onOpenDance={onOpenDance} />
+
+      {/* Personal Records & Achievement Badges */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Records & Achievement Badges</h2>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--secondary)' }}>
+          {unlockedCount}/{badges.length} unlocked
+        </span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 12 }}>
+        <div className="card" style={{ padding: '10px 8px', textAlign: 'center' }}>
+          <Flame size={17} color="#D96B27" style={{ margin: '0 auto 3px' }} />
+          <div style={{ fontWeight: 900, fontSize: 15 }}>{streakDays}d</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Active Streak</div>
+        </div>
+        <div className="card" style={{ padding: '10px 8px', textAlign: 'center' }}>
+          <Trophy size={17} color="var(--secondary)" style={{ margin: '0 auto 3px' }} />
+          <div style={{ fontWeight: 900, fontSize: 15 }}>{completedDailyDates.length}</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Daily Wins</div>
+        </div>
+        <div className="card" style={{ padding: '10px 8px', textAlign: 'center' }}>
+          <Award size={17} color="var(--primary)" style={{ margin: '0 auto 3px' }} />
+          <div style={{ fontWeight: 900, fontSize: 15 }}>{quizBestScore}/15</div>
+          <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Quiz Record</div>
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
+        {badges.map((badge) => (
+          <div
+            key={badge.id}
+            className="card"
+            style={{
+              padding: 12,
+              opacity: badge.unlocked ? 1 : 0.55,
+              borderColor: badge.unlocked ? badge.color : 'var(--border)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <div
+                className="icon-badge"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 9,
+                  background: badge.unlocked ? badge.color : 'var(--surface-muted)',
+                  color: badge.unlocked ? '#ffffff' : 'var(--text-muted)',
+                  boxShadow: 'none',
+                }}
+              >
+                <Award size={15} />
+              </div>
+              <div style={{ fontWeight: 800, fontSize: 12 }}>{badge.title}</div>
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.35 }}>
+              {badge.description}
+            </div>
+          </div>
+        ))}
+      </div>
 
       {/* Enrolled Lessons */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>

@@ -60,7 +60,12 @@ export const App: React.FC = () => {
   const continueDance =
     FOLK_DANCE_CATALOG.find((d) => d.id === state.lastDanceId) ?? FOLK_DANCE_CATALOG[0];
   const totalMinutes = computeTotalPracticeMinutes(state.practiceLogs);
-  const totalXp = computeTotalXp(state.completedStepIds.length, totalMinutes, state.quizBestScore);
+  const totalXp = computeTotalXp(
+    state.completedStepIds.length,
+    totalMinutes,
+    state.quizBestScore,
+    state.completedDailyDates.length,
+  );
   const streakDays = computeStreakDays(state.practiceLogs);
 
   const openDance = (dance: FolkDance) => {
@@ -148,11 +153,19 @@ export const App: React.FC = () => {
     }));
   };
 
+  const handleCompleteDailyChallenge = (isoDate: string) => {
+    setState((prev) => ({
+      ...prev,
+      completedDailyDates: prependUniqueId(prev.completedDailyDates, isoDate, 365),
+    }));
+  };
+
   const handleReset = () => {
     clearPersistedProgress();
     setState((prev) => ({
       ...prev,
       completedStepIds: [],
+      completedDailyDates: [],
       enrolledDanceIds: ['bharathanatyam', 'bhangra'],
       recentlyWatchedVideoIds: [],
       bookmarkedDanceIds: [],
@@ -208,6 +221,7 @@ export const App: React.FC = () => {
         return (
           <HomePage
             completedStepIds={state.completedStepIds}
+            completedDailyDates={state.completedDailyDates}
             favoriteVideoIds={state.favoriteVideoIds}
             favoritePhotoIds={state.favoritePhotoIds}
             practiceLogs={state.practiceLogs}
@@ -218,6 +232,7 @@ export const App: React.FC = () => {
             continueDance={continueDance}
             onOpenDance={openDance}
             onResumeLesson={resumeLesson}
+            onCompleteDailyChallenge={handleCompleteDailyChallenge}
             onWatchVideo={recordWatchedVideo}
             onToggleFavoriteVideo={toggleFavoriteVideo}
             onToggleFavoritePhoto={toggleFavoritePhoto}
@@ -276,6 +291,7 @@ export const App: React.FC = () => {
           <ProgressPage
             user={user}
             completedStepIds={state.completedStepIds}
+            completedDailyDates={state.completedDailyDates}
             enrolledDanceIds={state.enrolledDanceIds}
             recentlyWatchedVideoIds={state.recentlyWatchedVideoIds}
             bookmarkedDanceIds={state.bookmarkedDanceIds}
@@ -284,7 +300,9 @@ export const App: React.FC = () => {
             favoriteStepIds={state.favoriteStepIds}
             practiceLogs={state.practiceLogs}
             totalXp={totalXp}
+            streakDays={streakDays}
             totalPracticeMinutes={totalMinutes}
+            quizBestScore={state.quizBestScore}
             themePreference={state.themePreference}
             onChangeTheme={(pref: ThemePreference) =>
               setState((prev) => ({ ...prev, themePreference: pref }))

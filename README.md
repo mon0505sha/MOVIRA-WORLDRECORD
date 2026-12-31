@@ -76,45 +76,11 @@ Movira uses a custom, colorful Indian folk dance emblem (`assets/movira-logo.png
 - **Version:** `v1.0.0`
 - **Package ID:** `com.movira.folkdance`
 - **APK Target Path:** [`apk/`](apk/) → `apk/MOVIRA.apk`
-- **Direct GitHub Download URL:** `https://github.com/mon0505sha/MOVIRA-WORLDRECORD/raw/main/apk/MOVIRA.apk`
+- **GitHub Release APK Download Link:** `https://github.com/mon0505sha/MOVIRA-WORLDRECORD/releases/download/v1.0.0/MOVIRA.apk`
 - **WhatsApp Share Link (1-Tap Share):**  
-  `https://wa.me/?text=Download%20Movira%20-%20Folk%20Dance%20Learning%20App%20(v1.0.0)%3A%20https%3A%2F%2Fgithub.com%2Fmon0505sha%2FMOVIRA-WORLDRECORD%2Fraw%2Fmain%2Fapk%2FMOVIRA.apk`
+  `https://wa.me/?text=Download%20Movira%20-%20Folk%20Dance%20Learning%20App%20(v1.0.0)%3A%20https%3A%2F%2Fgithub.com%2Fmon0505sha%2FMOVIRA-WORLDRECORD%2Freleases%2Fdownload%2Fv1.0.0%2FMOVIRA.apk`
 
-> **Build Environment Note:** `npx cap sync android` synced all production web assets into `Source-Code/android/app/src/main/assets/public/`, and `Source-Code/android/app/build.gradle` is configured for release signing (`keystore.properties`). Because the Android SDK (`ANDROID_HOME`) and `adb` are not installed on this build machine, run `./gradlew assembleRelease` on a machine with Android Studio / Android SDK to output `apk/MOVIRA.apk`.
-
----
-
-## Development Progression (27 Prompts)
-
-| Prompt | Milestone Delivered |
-|---|---|
-| **Prompt 1** | Core Movira application architecture, multi-page navigation, and folk dance curriculum |
-| **Prompt 2** | Custom colorful Movira logo inspired by Indian folk dance (`assets/movira-logo.png`) |
-| **Prompt 3** | Animated Splash Screen with Movira logo, mandala rings, and tagline |
-| **Prompt 4** | Attractive Login, Sign Up, and Forgot Password pages with salted SHA-256 authentication |
-| **Prompt 5** | Modern color palette, Playfair Display + Plus Jakarta Sans typography, glass cards, and animations |
-| **Prompt 6** | Home Dashboard with featured dances, in-app videos, photo gallery, recommendations, and quick nav |
-| **Prompt 7** | Expanded dance categories: Bharathanatyam, Karagattam, Kummi, Kolattam, Oyilattam, Mayilattam, Lavani, Ghoomar, Bihu |
-| **Prompt 8** | Individual Dance Details pages with history, origin, costumes, instruments, cultural importance, and facts |
-| **Prompt 9** | Dedicated Video Library with thumbnails, categories, level filters, and direct in-app playback |
-| **Prompt 10** | High-resolution Folk Dance Image Gallery with zero repeated logos or placeholders |
-| **Prompt 11** | Beginner, Intermediate, and Advanced lessons with step-by-step instructions and live demonstrations |
-| **Prompt 12** | Smart Search across dances, artists, videos, tutorials, and cultural information |
-| **Prompt 13** | Favourites system to save and manage favourite dances, images, videos, and tutorials |
-| **Prompt 14** | My Learning hub (enrolled lessons, completed tutorials, watched videos) + offline Mini-AI Mentor |
-| **Prompt 15** | Interactive Folk Dance Quizzes with categories, MCQs, live scores, and answer review |
-| **Prompt 16** | Daily Challenges with Daily Dance Questions, learning activities, records, and achievement badges |
-| **Prompt 17** | Cultural Library covering traditional costumes, instruments, festivals, and regional traditions |
-| **Prompt 18** | Famous Folk Artists directory with photographs, biographies, achievements, and contributions |
-| **Prompt 19** | Traditional Folk Music Library with direct audio playback, Pause, Repeat, and Volume controls |
-| **Prompt 20** | Notifications Center with learning reminders, new video alerts, daily challenges, and events |
-| **Prompt 21** | Folk Community hub to share experiences, achievements, likes, and replies |
-| **Prompt 22** | Progress Tracker with 7-day weekly bar chart and category mastery radial charts |
-| **Prompt 23** | Editable User Profile with personal details, avatar/photo upload, saved dances, and history |
-| **Prompt 24** | Offline Mode to download video demos, study packs, and exportable `.txt` guides |
-| **Prompt 25** | Settings modal with Dark/Light mode, Language selection (EN/TA/HI/ES), Notifications, and Privacy |
-| **Prompt 26** | Full E2E testing (34/34 tests), `ErrorBoundary` crash protection, and Vite chunk optimization |
-| **Prompt 27** | Capacitor Android sync, release signing config, README documentation, and final repository push |
+> **Build Environment Note:** `npx cap sync android` synced all production web assets into `Source-Code/android/app/src/main/assets/public/`, and `.github/workflows/android-apk.yml` is configured to compile `MOVIRA.apk` on GitHub Actions. Because the Android SDK (`ANDROID_HOME`) and Gradle are not installed on this local Windows machine, `apk/MOVIRA.apk` is built via GitHub Actions or any workstation with Android Studio installed.
 
 ---
 
@@ -227,3 +193,16 @@ flowchart TD
   - Cloud sync (Firebase / Supabase) for cross-device progress, live community feeds, and push notifications.
   - AI pose-estimation camera feedback (MediaPipe) to score *Araimandi*, *Chaal*, and posture alignment in real time.
   - Pre-bundled offline MP4/MP3 media packs inside native Android assets.
+
+---
+
+## Changelog
+
+### `v1.0.0` (2026-12-31)
+- **Core App & Android Shell (`727b300`):** Built Movira with React, TypeScript, Vite, and Capacitor Android (`com.movira.folkdance`), featuring 6 pages, SVG footwork visualizer, and Web Audio metronome.
+- **Branding & Auth (`4281cbc`, `2720aad`, `8b47611`):** Added custom Indian folk dance logo, animated mandala Splash Screen, and salted SHA-256 Login/Sign Up/Forgot Password pages.
+- **UI & Home Dashboard (`ed017c3`, `bea1ce0`):** Applied Playfair Display + Plus Jakarta Sans typography, glassmorphic cards, animations, featured dances, in-app videos, and recommendations.
+- **Dance Curriculum, Videos & Gallery (`d7f0eb2`, `cbf9d8b`, `30ee327`, `0fbf749`, `c8fb826`):** Added Bharathanatyam, Karagattam, Kummi, Kolattam, Oyilattam, Mayilattam, Lavani, Ghoomar, Bihu, full cultural details, categorized Video Library, 5 high-res gallery photos, and Beginner/Intermediate/Advanced lessons.
+- **Search, Learning, Quizzes & Challenges (`6129bee`, `2976560`, `053edf5`, `2d3b99b`, `a95ce9c`):** Implemented Smart Search, Favourites, My Learning + Mini-AI Mentor, 15 categorized quiz MCQs, and Daily Challenges with 6 achievement badges.
+- **Culture, Artists, Music & Community (`d75807e`, `b9a0f19`, `bd1eb48`, `e58cbed`, `21e848c`):** Added Cultural Library, 6 Famous Folk Artists, Traditional Folk Music Library (Play/Pause/Repeat/Volume), Notifications Center, and Folk Community hub.
+- **Tracker, Profile, Offline, Settings & QA (`519123d`, `eeefa7d`, `2929a6b`, `06b76dc`, `39f41d2`, `b0ea38e`):** Added Weekly & Category Progress Charts, Editable User Profile, Offline Mode, Dark/Light/Language/Privacy Settings, `ErrorBoundary`, 34/34 passing tests, and Capacitor Android sync.

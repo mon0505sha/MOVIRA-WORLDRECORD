@@ -1,11 +1,12 @@
-import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Download, Film, Heart, Play, Search, Signal, User, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, Download, Heart, Play, RefreshCw, Search, Signal, User, X } from 'lucide-react';
 import { VideoPlayerModal } from '../components/MediaViewerModal';
 import {
   POPULAR_FOLK_VIDEOS,
   type FolkVideoItem,
   type VideoCategory,
 } from '../data/mediaCatalog';
+import { fetchLiveYouTubeMetadata, type YouTubeOEmbedInfo } from '../services/moviraBackendApi';
 import type { FolkDance } from '../models/danceModels';
 
 const CATEGORIES: VideoCategory[] = [
@@ -38,10 +39,46 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
   const [selectedLevel, setSelectedLevel] = useState<'Beginner' | 'Intermediate' | null>(null);
   const [activeVideo, setActiveVideo] = useState<FolkVideoItem | null>(null);
   const [failedThumbIds, setFailedThumbIds] = useState<Record<string, boolean>>({});
+  const [liveMetaMap, setLiveMetaMap] = useState<Record<string, YouTubeOEmbedInfo>>({});
+  const [syncingYouTube, setSyncingYouTube] = useState(false);
+
+  const syncFromYouTube = async () => {
+    setSyncingYouTube(true);
+    const results = await Promise.all(
+      POPULAR_FOLK_VIDEOS.map(async (vid) => {
+        const info = await fetchLiveYouTubeMetadata(vid.youtubeId);
+        return [vid.youtubeId, info] as const;
+      }),
+    );
+    const nextMap: Record<string, YouTubeOEmbedInfo> = {};
+    for (const [ytId, info] of results) {
+      if (info) nextMap[ytId] = info;
+    }
+    setLiveMetaMap((prev) => ({ ...prev, ...nextMap }));
+    setFailedThumbIds({});
+    setSyncingYouTube(false);
+  };
+
+  useEffect(() => {
+    void syncFromYouTube();
+  }, []);
+
+  const enrichedVideos = useMemo(() => {
+    return POPULAR_FOLK_VIDEOS.map((vid) => {
+      const live = liveMetaMap[vid.youtubeId];
+      if (!live) return vid;
+      return {
+        ...vid,
+        title: live.title || vid.title,
+        instructor: live.authorName || vid.instructor,
+        thumbnailUrl: live.thumbnailUrl || vid.thumbnailUrl,
+      };
+    });
+  }, [liveMetaMap]);
 
   const filteredVideos = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return POPULAR_FOLK_VIDEOS.filter((v) => {
+    return enrichedVideos.filter((v) => {
       if (selectedCategory && v.category !== selectedCategory) return false;
       if (selectedLevel && v.level !== selectedLevel) return false;
       if (!q) return true;
@@ -52,15 +89,23 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
         v.instructor.toLowerCase().includes(q)
       );
     });
-  }, [query, selectedCategory, selectedLevel]);
+  }, [enrichedVideos, query, selectedCategory, selectedLevel]);
+
+  const syncedCount = Object.keys(liveMetaMap).length;
 
   return (
     <div className="page-scroll">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, gap: 8 }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900 }}>Video Library</h1>
-        <span className="chip" style={{ cursor: 'default' }}>
-          <Film size={13} /> {filteredVideos.length} Tutorials
-        </span>
+        <button
+          type="button"
+          className="chip"
+          onClick={() => void syncFromYouTube()}
+          disabled={syncingYouTube}
+          style={{ cursor: 'pointer' }}
+        >
+          <RefreshCw size={12} /> {syncingYouTube ? 'Fetching...' : syncedCount > 0 ? `YouTube Synced (${syncedCount})` : `${filteredVideos.length} Tutorials`}
+        </button>
       </div>
       <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-muted)' }}>
         Watch authentic folk dance tutorials directly inside Movira with interactive step demos.

@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   Bookmark,
   Check,
+  CheckCircle2,
+  Download,
   Film,
   Gauge,
   Globe2,
@@ -28,8 +30,10 @@ interface DanceDetailPageProps {
   favoriteStepIds: string[];
   favoriteVideoIds: string[];
   isBookmarked: boolean;
+  isDownloadedOffline: boolean;
   onBack: () => void;
   onToggleBookmark: () => void;
+  onToggleDownloadOffline: () => void;
   onToggleFavoriteStep: (stepId: string) => void;
   onToggleFavoriteVideo: (videoId: string) => void;
   onWatchVideo: (videoId: string) => void;
@@ -43,8 +47,10 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
   favoriteStepIds,
   favoriteVideoIds,
   isBookmarked,
+  isDownloadedOffline,
   onBack,
   onToggleBookmark,
+  onToggleDownloadOffline,
   onToggleFavoriteStep,
   onToggleFavoriteVideo,
   onWatchVideo,
@@ -166,6 +172,18 @@ export const DanceDetailPage: React.FC<DanceDetailPageProps> = ({
                 <Film size={16} /> Watch Video
               </button>
             )}
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={onToggleDownloadOffline}
+              style={{
+                color: isDownloadedOffline ? 'var(--success)' : 'var(--text)',
+                borderColor: isDownloadedOffline ? 'var(--success)' : 'var(--border)',
+              }}
+            >
+              {isDownloadedOffline ? <CheckCircle2 size={16} /> : <Download size={16} />}
+              {isDownloadedOffline ? 'Offline' : 'Save Offline'}
+            </button>
             <button
               type="button"
               className="btn btn-outline"

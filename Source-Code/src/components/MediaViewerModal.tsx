@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Film, Heart, Image as ImageIcon, Play, Sparkles, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Film,
+  Heart,
+  Image as ImageIcon,
+  Play,
+  Sparkles,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import type { FolkPhotoItem, FolkVideoItem } from '../data/mediaCatalog';
 import type { FolkDance } from '../models/danceModels';
@@ -9,7 +21,10 @@ import { FootworkStageVisualizer } from './FootworkStageVisualizer';
 interface VideoPlayerModalProps {
   video: FolkVideoItem;
   isFavorite?: boolean;
+  isDownloaded?: boolean;
+  offlineMode?: boolean;
   onToggleFavorite?: (videoId: string) => void;
+  onToggleDownload?: (videoId: string) => void;
   onClose: () => void;
   onOpenDanceLesson: (dance: FolkDance) => void;
 }
@@ -17,11 +32,16 @@ interface VideoPlayerModalProps {
 export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
   video,
   isFavorite = false,
+  isDownloaded = false,
+  offlineMode = false,
   onToggleFavorite,
+  onToggleDownload,
   onClose,
   onOpenDanceLesson,
 }) => {
-  const [viewMode, setViewMode] = useState<'stream' | 'interactive'>('stream');
+  const [viewMode, setViewMode] = useState<'stream' | 'interactive'>(
+    offlineMode ? 'interactive' : 'stream',
+  );
   const [countIndex, setCountIndex] = useState(0);
   const [playingDemo, setPlayingDemo] = useState(true);
 
@@ -80,6 +100,27 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
             <span style={{ fontWeight: 800, fontSize: 13 }}>{video.danceName} • {video.duration}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {onToggleDownload && (
+              <button
+                type="button"
+                onClick={() => onToggleDownload(video.id)}
+                aria-label={isDownloaded ? 'Saved offline' : 'Download for offline access'}
+                style={{
+                  background: isDownloaded ? 'rgba(42, 123, 76, 0.14)' : 'var(--surface-alt)',
+                  border: 'none',
+                  borderRadius: 10,
+                  width: 32,
+                  height: 32,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: isDownloaded ? 'var(--success)' : 'var(--text)',
+                  cursor: 'pointer',
+                }}
+              >
+                {isDownloaded ? <CheckCircle2 size={16} /> : <Download size={16} />}
+              </button>
+            )}
             {onToggleFavorite && (
               <button
                 type="button"
@@ -124,7 +165,7 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
         </div>
 
         {/* Mode Switcher */}
-        <div style={{ display: 'flex', gap: 8, padding: '10px 16px 0' }}>
+        <div style={{ display: 'flex', gap: 8, padding: '10px 16px 0', alignItems: 'center' }}>
           <button
             type="button"
             className={`chip ${viewMode === 'stream' ? 'active' : ''}`}
@@ -137,8 +178,13 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
             className={`chip ${viewMode === 'interactive' ? 'active' : ''}`}
             onClick={() => setViewMode('interactive')}
           >
-            <Sparkles size={12} /> Interactive Step Demo
+            <Sparkles size={12} /> Offline Step Demo
           </button>
+          {offlineMode && (
+            <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--success)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+              <WifiOff size={11} /> Offline Ready
+            </span>
+          )}
         </div>
 
         {/* Player Area */}

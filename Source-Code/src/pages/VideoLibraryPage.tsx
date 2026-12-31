@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Film, Heart, Play, Search, Signal, User, X } from 'lucide-react';
+import { CheckCircle2, Download, Film, Heart, Play, Search, Signal, User, X } from 'lucide-react';
 import { VideoPlayerModal } from '../components/MediaViewerModal';
 import {
   POPULAR_FOLK_VIDEOS,
@@ -16,14 +16,20 @@ const CATEGORIES: VideoCategory[] = [
 
 interface VideoLibraryPageProps {
   favoriteVideoIds: string[];
+  downloadedVideoIds: string[];
+  offlineMode: boolean;
   onToggleFavoriteVideo: (videoId: string) => void;
+  onToggleDownloadVideo: (videoId: string) => void;
   onWatchVideo: (videoId: string) => void;
   onOpenDanceLesson: (dance: FolkDance) => void;
 }
 
 export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
   favoriteVideoIds,
+  downloadedVideoIds,
+  offlineMode,
   onToggleFavoriteVideo,
+  onToggleDownloadVideo,
   onWatchVideo,
   onOpenDanceLesson,
 }) => {
@@ -234,6 +240,28 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
                         </span>
                         <button
                           type="button"
+                          aria-label={downloadedVideoIds.includes(vid.id) ? 'Saved offline' : 'Download video for offline'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleDownloadVideo(vid.id);
+                          }}
+                          style={{
+                            background: downloadedVideoIds.includes(vid.id) ? 'rgba(42, 123, 76, 0.9)' : 'rgba(0,0,0,0.65)',
+                            border: 'none',
+                            borderRadius: 8,
+                            width: 28,
+                            height: 28,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ffffff',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {downloadedVideoIds.includes(vid.id) ? <CheckCircle2 size={14} /> : <Download size={14} />}
+                        </button>
+                        <button
+                          type="button"
                           aria-label={favoriteVideoIds.includes(vid.id) ? 'Remove video from favourites' : 'Save video to favourites'}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -308,7 +336,10 @@ export const VideoLibraryPage: React.FC<VideoLibraryPageProps> = ({
         <VideoPlayerModal
           video={activeVideo}
           isFavorite={favoriteVideoIds.includes(activeVideo.id)}
+          isDownloaded={downloadedVideoIds.includes(activeVideo.id)}
+          offlineMode={offlineMode}
           onToggleFavorite={onToggleFavoriteVideo}
+          onToggleDownload={onToggleDownloadVideo}
           onClose={() => setActiveVideo(null)}
           onOpenDanceLesson={onOpenDanceLesson}
         />

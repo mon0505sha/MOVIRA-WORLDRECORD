@@ -44,6 +44,11 @@ import {
   type NotificationPreferences,
 } from './utils/notificationsStore';
 import {
+  loadOfflineState,
+  saveOfflineState,
+  type OfflineState,
+} from './utils/offlineStore';
+import {
   loadUserProfile,
   saveUserProfile,
   type UserProfile,
@@ -71,6 +76,11 @@ export const App: React.FC = () => {
   const [userProfile, setUserProfile] = useState<UserProfile>(() =>
     loadUserProfile(user?.name, user?.email),
   );
+  const [offlineState, setOfflineState] = useState<OfflineState>(() => loadOfflineState());
+
+  useEffect(() => {
+    saveOfflineState(offlineState);
+  }, [offlineState]);
 
   useEffect(() => {
     persistState(state);
@@ -201,6 +211,20 @@ export const App: React.FC = () => {
     }));
   };
 
+  const toggleDownloadDance = (danceId: string) => {
+    setOfflineState((prev) => ({
+      ...prev,
+      downloadedDanceIds: toggleIdInList(prev.downloadedDanceIds, danceId),
+    }));
+  };
+
+  const toggleDownloadVideo = (videoId: string) => {
+    setOfflineState((prev) => ({
+      ...prev,
+      downloadedVideoIds: toggleIdInList(prev.downloadedVideoIds, videoId),
+    }));
+  };
+
   const handleCompleteDailyChallenge = (isoDate: string) => {
     setState((prev) => ({
       ...prev,
@@ -251,8 +275,10 @@ export const App: React.FC = () => {
           favoriteStepIds={state.favoriteStepIds}
           favoriteVideoIds={state.favoriteVideoIds}
           isBookmarked={state.bookmarkedDanceIds.includes(dance.id)}
+          isDownloadedOffline={offlineState.downloadedDanceIds.includes(dance.id)}
           onBack={() => setOverlay({ kind: 'none' })}
           onToggleBookmark={() => toggleBookmark(dance.id)}
+          onToggleDownloadOffline={() => toggleDownloadDance(dance.id)}
           onToggleFavoriteStep={toggleFavoriteStep}
           onToggleFavoriteVideo={toggleFavoriteVideo}
           onWatchVideo={recordWatchedVideo}
@@ -319,7 +345,10 @@ export const App: React.FC = () => {
         return (
           <VideoLibraryPage
             favoriteVideoIds={state.favoriteVideoIds}
+            downloadedVideoIds={offlineState.downloadedVideoIds}
+            offlineMode={offlineState.offlineModeEnabled}
             onToggleFavoriteVideo={toggleFavoriteVideo}
+            onToggleDownloadVideo={toggleDownloadVideo}
             onWatchVideo={recordWatchedVideo}
             onOpenDanceLesson={resumeLesson}
           />
@@ -366,6 +395,7 @@ export const App: React.FC = () => {
           <ProgressPage
             user={user}
             userProfile={userProfile}
+            offlineState={offlineState}
             completedStepIds={state.completedStepIds}
             completedDailyDates={state.completedDailyDates}
             enrolledDanceIds={state.enrolledDanceIds}
@@ -381,6 +411,14 @@ export const App: React.FC = () => {
             quizBestScore={state.quizBestScore}
             themePreference={state.themePreference}
             onSaveProfile={(next) => setUserProfile(saveUserProfile(next))}
+            onToggleOfflineMode={() =>
+              setOfflineState((prev) => ({
+                ...prev,
+                offlineModeEnabled: !prev.offlineModeEnabled,
+              }))
+            }
+            onToggleDownloadDance={toggleDownloadDance}
+            onToggleDownloadVideo={toggleDownloadVideo}
             onChangeTheme={(pref: ThemePreference) =>
               setState((prev) => ({ ...prev, themePreference: pref }))
             }

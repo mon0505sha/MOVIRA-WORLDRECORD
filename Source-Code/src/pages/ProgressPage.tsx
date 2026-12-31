@@ -5,6 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronRight,
+  Download,
   Film,
   Flame,
   GraduationCap,
@@ -19,6 +20,7 @@ import {
   Sun,
   Trash2,
   Trophy,
+  WifiOff,
 } from 'lucide-react';
 import { PhotoLightboxModal, VideoPlayerModal } from '../components/MediaViewerModal';
 import { MiniAiMentor } from '../components/MiniAiMentor';
@@ -34,6 +36,11 @@ import type { FolkDance, PracticeLogEntry, ThemePreference } from '../models/dan
 import type { AuthUser } from '../state/authStore';
 import { computeDanceProgress, computeTotalSteps } from '../state/moviraStore';
 import { getAchievementBadges } from '../utils/dailyChallenges';
+import {
+  buildOfflineStudyPackText,
+  getOfflineStats,
+  type OfflineState,
+} from '../utils/offlineStore';
 import type { UserProfile } from '../utils/profileStore';
 
 type FavTab = 'all' | 'dances' | 'tutorials' | 'videos' | 'images';
@@ -41,6 +48,7 @@ type FavTab = 'all' | 'dances' | 'tutorials' | 'videos' | 'images';
 interface ProgressPageProps {
   user: AuthUser | null;
   userProfile: UserProfile;
+  offlineState: OfflineState;
   completedStepIds: string[];
   completedDailyDates: string[];
   enrolledDanceIds: string[];
@@ -56,6 +64,9 @@ interface ProgressPageProps {
   quizBestScore: number;
   themePreference: ThemePreference;
   onSaveProfile: (next: UserProfile) => void;
+  onToggleOfflineMode: () => void;
+  onToggleDownloadDance: (danceId: string) => void;
+  onToggleDownloadVideo: (videoId: string) => void;
   onChangeTheme: (pref: ThemePreference) => void;
   onOpenDance: (dance: FolkDance) => void;
   onOpenLesson: (dance: FolkDance, stepIndex: number) => void;
@@ -71,6 +82,7 @@ interface ProgressPageProps {
 export const ProgressPage: React.FC<ProgressPageProps> = ({
   user,
   userProfile,
+  offlineState,
   completedStepIds,
   completedDailyDates,
   enrolledDanceIds,
@@ -86,6 +98,9 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   quizBestScore,
   themePreference,
   onSaveProfile,
+  onToggleOfflineMode,
+  onToggleDownloadDance,
+  onToggleDownloadVideo,
   onChangeTheme,
   onOpenDance,
   onOpenLesson,
@@ -102,6 +117,26 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   const [favTab, setFavTab] = useState<FavTab>('all');
   const [activeVideo, setActiveVideo] = useState<FolkVideoItem | null>(null);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+
+  const offlineStats = getOfflineStats(offlineState);
+  const downloadedDances = FOLK_DANCE_CATALOG.filter((d) =>
+    offlineState.downloadedDanceIds.includes(d.id),
+  );
+  const downloadedVideos = POPULAR_FOLK_VIDEOS.filter((v) =>
+    offlineState.downloadedVideoIds.includes(v.id),
+  );
+
+  const handleExportStudyPack = (danceId: string, danceName: string) => {
+    const text = buildOfflineStudyPackText(danceId);
+    if (!text || typeof document === 'undefined') return;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `movira-${danceName.toLowerCase().replace(/\s+/g, '-')}-offline-guide.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const totalSteps = computeTotalSteps();
   const overallPct = totalSteps === 0 ? 0 : Math.round((completedStepIds.length / totalSteps) * 100);
@@ -664,6 +699,121 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           })}
         </div>
       )}
+
+      {/* Offline Mode & Downloads Manager */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Offline Mode & Downloads</h2>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--success)' }}>
+          {offlineStats.storageMb} MB cached
+        </span>
+      </div>
+      <div className="card" style={{ padding: 16, marginBottom: 18 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div
+              className="icon-badge"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 11,
+                background: offlineState.offlineModeEnabled ? 'rgba(42, 123, 76, 0.14)' : 'var(--surface-alt)',
+                color: offlineState.offlineModeEnabled ? 'var(--success)' : 'var(--text-muted)',
+                boxShadow: 'none',
+              }}
+            >
+              <WifiOff size={17} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 14 }}>Offline Practice Mode</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                {offlineStats.dancesCount} lessons • {offlineStats.videosCount} videos saved locally
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`chip ${offlineState.offlineModeEnabled ? 'active' : ''}`}
+            onClick={onToggleOfflineMode}
+          >
+            {offlineState.offlineModeEnabled ? 'Enabled' : 'Enable'}
+          </button>
+        </div>
+
+        {downloadedDances.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 10 }}>
+            {downloadedDances.map((d) => (
+              <div
+                key={`off-d-${d.id}`}
+                style={{
+                  padding: '9px 11px',
+                  borderRadius: 12,
+                  background: 'var(--surface-alt)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <Download size={14} color="var(--success)" />
+                <div style={{ flex: 1, fontSize: 13, fontWeight: 700 }} onClick={() => onOpenDance(d)}>
+                  {d.name} Study Pack ({d.steps.length} steps)
+                </div>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => handleExportStudyPack(d.id, d.name)}
+                >
+                  Export
+                </button>
+                <button
+                  type="button"
+                  aria-label="Remove offline dance"
+                  onClick={() => onToggleDownloadDance(d.id)}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {downloadedVideos.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {downloadedVideos.map((v) => (
+              <div
+                key={`off-v-${v.id}`}
+                style={{
+                  padding: '9px 11px',
+                  borderRadius: 12,
+                  background: 'var(--surface-alt)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <Film size={14} color={v.accentColor} />
+                <div
+                  style={{ flex: 1, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+                  onClick={() => {
+                    onWatchVideo(v.id);
+                    setActiveVideo(v);
+                  }}
+                >
+                  {v.danceName} Video Demo ({v.duration})
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remove offline video"
+                  onClick={() => onToggleDownloadVideo(v.id)}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Appearance & Reset */}
       <h2 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800 }}>Appearance & Data</h2>

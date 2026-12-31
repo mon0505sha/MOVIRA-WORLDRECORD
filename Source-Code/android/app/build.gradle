@@ -40,3 +40,5 @@ dependencies {
     implementation project(':capacitor-android')
     implementation 'androidx.appcompat:appcompat:1.7.0'
 }
+
+apply from: 'capacitor.build.gradle'

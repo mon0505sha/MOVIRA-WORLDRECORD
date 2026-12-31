@@ -188,6 +188,10 @@ export const App: React.FC = () => {
             initialRegion={exploreRegion}
             onToggleBookmark={toggleBookmark}
             onOpenDance={openDance}
+            onOpenLesson={(dance, stepIndex) => {
+              setState((prev) => ({ ...prev, lastDanceId: dance.id }));
+              setOverlay({ kind: 'lesson', danceId: dance.id, stepIndex });
+            }}
           />
         );
       case 'videos':

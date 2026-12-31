@@ -42,16 +42,17 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Generate release keystore & build signed APK
+      - name: Generate release keystore
         working-directory: Source-Code/android
         run: |
-          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          fi
+          rm -f movira-release.keystore keystore.properties
           keytool -genkey -v -keystore movira-release.keystore -alias movira -keyalg RSA -keysize 2048 -validity 10000 -storepass movira2026 -keypass movira2026 -dname "CN=Movira, OU=FolkDance, O=Movira, L=Chennai, S=TN, C=IN"
           printf "storeFile=movira-release.keystore\nstorePassword=movira2026\nkeyAlias=movira\nkeyPassword=movira2026\n" > keystore.properties
-          chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+
+      - name: Build signed release APK
+        working-directory: Source-Code/android
+        run: |
+          gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/MOVIRA.apk
 
       - name: Upload MOVIRA.apk artifact

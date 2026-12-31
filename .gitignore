@@ -7,3 +7,6 @@ Source-Code/android/.gradle/
 Source-Code/android/build/
 Source-Code/android/app/build/
 android/local.properties
+*.keystore
+*.jks
+keystore.properties

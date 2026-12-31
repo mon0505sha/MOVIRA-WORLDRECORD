@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart3, Compass, Home, Music } from 'lucide-react';
+import { SplashScreen } from './components/SplashScreen';
 import { FOLK_DANCE_CATALOG } from './data/folkDanceCatalog';
 import type { DanceRegion, FolkDance, ThemePreference } from './models/danceModels';
 import { DanceDetailPage } from './pages/DanceDetailPage';
@@ -26,6 +27,7 @@ type OverlayRoute =
   | { kind: 'lesson'; danceId: string; stepIndex: number };
 
 export const App: React.FC = () => {
+  const [showSplash, setShowSplash] = useState(true);
   const [state, setState] = useState<MoviraStateSnapshot>(() => loadInitialState());
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [exploreRegion, setExploreRegion] = useState<DanceRegion | null>(null);
@@ -214,6 +216,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-shell">
+      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
       {renderContent()}
 
       {overlay.kind === 'none' && (

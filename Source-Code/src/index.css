@@ -206,3 +206,118 @@ body,
   border-radius: 999px;
   transition: width 0.3s ease;
 }
+
+/* Animated Splash Screen */
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 25% 20%, #311d47 0%, #5c1b28 48%, #9e2a2b 100%);
+  color: #ffffff;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.splash-overlay.exiting {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.splash-ring {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(247, 198, 107, 0.35);
+  animation: splash-spin 18s linear infinite;
+}
+
+.splash-ring-inner {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  animation: splash-spin-rev 12s linear infinite;
+}
+
+.splash-glow {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 155, 72, 0.45) 0%, rgba(184, 59, 46, 0) 70%);
+  animation: splash-pulse 2.4s ease-in-out infinite;
+}
+
+.splash-logo-wrap {
+  animation: splash-pop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-title {
+  animation: splash-fade-up 0.8s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-tagline {
+  animation: splash-fade-up 0.8s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-loader {
+  animation: splash-fade-up 0.8s 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes splash-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes splash-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes splash-pulse {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes splash-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes splash-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

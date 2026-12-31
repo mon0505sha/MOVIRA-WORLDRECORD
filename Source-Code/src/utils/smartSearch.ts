@@ -1,3 +1,4 @@
+import { FAMOUS_FOLK_ARTISTS } from '../data/artistsCatalog';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import { POPULAR_FOLK_VIDEOS, type FolkVideoItem } from '../data/mediaCatalog';
 import type { DanceStep, FolkDance } from '../models/danceModels';
@@ -149,6 +150,31 @@ export function runSmartSearch(
           accentColor: video.accentColor,
           score: artistKey.includes(q) ? 90 : 58,
           video,
+        });
+      }
+    }
+  }
+
+  // 3. Famous Folk Artists
+  if (scope === 'all' || scope === 'artist') {
+    for (const artist of FAMOUS_FOLK_ARTISTS) {
+      const nameHit = artist.name.toLowerCase().includes(q);
+      const metaHit =
+        artist.tradition.toLowerCase().includes(q) ||
+        artist.region.toLowerCase().includes(q) ||
+        artist.biography.toLowerCase().includes(q) ||
+        artist.achievements.some((a) => a.toLowerCase().includes(q));
+      if (nameHit || metaHit) {
+        const dance = FOLK_DANCE_CATALOG.find((d) => d.id === artist.relatedDanceId);
+        results.push({
+          id: `famous:${artist.id}`,
+          kind: 'artist',
+          title: artist.name,
+          subtitle: `${artist.honorific} • ${artist.tradition}`,
+          snippet: artist.biography,
+          accentColor: artist.accentColor,
+          score: nameHit ? 98 : 74,
+          dance,
         });
       }
     }

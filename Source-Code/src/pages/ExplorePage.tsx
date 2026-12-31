@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Award,
   Bookmark,
   BookOpen,
   Calendar,
@@ -13,10 +14,12 @@ import {
   Shirt,
   Sparkles,
   UserCheck,
+  Users,
   X,
 } from 'lucide-react';
 import { FolkDanceCard } from '../components/FolkDanceCard';
 import { VideoPlayerModal } from '../components/MediaViewerModal';
+import { FAMOUS_FOLK_ARTISTS, type FolkArtist } from '../data/artistsCatalog';
 import {
   CULTURAL_LIBRARY,
   type CulturalCategory,
@@ -67,8 +70,9 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
   onOpenLesson,
 }) => {
   const [query, setQuery] = useState('');
-  const [browseMode, setBrowseMode] = useState<'dances' | 'culture'>('dances');
+  const [browseMode, setBrowseMode] = useState<'dances' | 'culture' | 'artists'>('dances');
   const [culturalCategory, setCulturalCategory] = useState<'All' | CulturalCategory>('All');
+  const [selectedArtist, setSelectedArtist] = useState<FolkArtist | null>(null);
   const [searchScope, setSearchScope] = useState<'all' | SearchResultKind>('all');
   const [selectedRegion, setSelectedRegion] = useState<DanceRegion | null>(initialRegion);
   const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel | null>(null);
@@ -196,41 +200,57 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
         )}
       </div>
 
-      {/* Browse Mode Toggle: Dances vs Cultural Library */}
+      {/* Browse Mode Toggle: Dances vs Cultural Library vs Artists */}
       {!hasQuery && (
         <div
           className="card"
           style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: '1fr 1fr 1fr',
             padding: 4,
             marginBottom: 12,
             borderRadius: 15,
+            gap: 4,
           }}
         >
           <button
             type="button"
             className="btn"
             style={{
-              padding: '8px 10px',
+              padding: '8px 6px',
+              fontSize: 12,
               background: browseMode === 'dances' ? 'var(--primary)' : 'transparent',
               color: browseMode === 'dances' ? '#ffffff' : 'var(--text-muted)',
             }}
             onClick={() => setBrowseMode('dances')}
           >
-            <Sparkles size={14} /> Dance Traditions
+            <Sparkles size={13} /> Dances
           </button>
           <button
             type="button"
             className="btn"
             style={{
-              padding: '8px 10px',
+              padding: '8px 6px',
+              fontSize: 12,
               background: browseMode === 'culture' ? 'var(--primary)' : 'transparent',
               color: browseMode === 'culture' ? '#ffffff' : 'var(--text-muted)',
             }}
             onClick={() => setBrowseMode('culture')}
           >
-            <Landmark size={14} /> Cultural Library
+            <Landmark size={13} /> Culture
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{
+              padding: '8px 6px',
+              fontSize: 12,
+              background: browseMode === 'artists' ? 'var(--primary)' : 'transparent',
+              color: browseMode === 'artists' ? '#ffffff' : 'var(--text-muted)',
+            }}
+            onClick={() => setBrowseMode('artists')}
+          >
+            <Users size={13} /> Artists
           </button>
         </div>
       )}
@@ -318,6 +338,62 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
               ))}
             </div>
           )}
+        </div>
+      ) : browseMode === 'artists' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {FAMOUS_FOLK_ARTISTS.map((artist) => (
+            <div
+              key={artist.id}
+              className="card card-interactive"
+              onClick={() => setSelectedArtist(artist)}
+              style={{ overflow: 'hidden', cursor: 'pointer' }}
+            >
+              <div style={{ position: 'relative', height: 170 }}>
+                <img
+                  src={artist.photoSrc}
+                  alt={artist.name}
+                  loading="lazy"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'linear-gradient(180deg, transparent 35%, rgba(0,0,0,0.78) 100%)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'flex-end',
+                    padding: 14,
+                    color: '#ffffff',
+                  }}
+                >
+                  <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.9 }}>
+                    {artist.tradition} • {artist.region}
+                  </span>
+                  <div className="font-display" style={{ fontSize: 21, fontWeight: 900 }}>
+                    {artist.name}
+                  </div>
+                </div>
+              </div>
+              <div style={{ padding: 14 }}>
+                <div style={{ fontSize: 12, fontWeight: 800, color: artist.accentColor, marginBottom: 6 }}>
+                  {artist.honorific}
+                </div>
+                <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                  {artist.biography}
+                </p>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>
+                    <Award size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                    {artist.achievements.length} Honours & Awards
+                  </span>
+                  <span className="chip" style={{ cursor: 'pointer' }}>
+                    View Profile
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       ) : browseMode === 'culture' ? (
         <div>
@@ -473,6 +549,120 @@ export const ExplorePage: React.FC<ExplorePageProps> = ({
             </div>
           )}
         </>
+      )}
+
+      {selectedArtist && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedArtist.name}
+          onClick={() => setSelectedArtist(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(12, 9, 10, 0.78)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 80,
+          }}
+        >
+          <div
+            className="card"
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: 440, maxHeight: '86dvh', overflowY: 'auto' }}
+          >
+            <div style={{ position: 'relative', height: 200 }}>
+              <img
+                src={selectedArtist.photoSrc}
+                alt={selectedArtist.name}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+              <button
+                type="button"
+                aria-label="Close artist profile"
+                onClick={() => setSelectedArtist(null)}
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  right: 12,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  border: 'none',
+                  background: 'rgba(0,0,0,0.65)',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div style={{ padding: 18 }}>
+              <div style={{ fontSize: 12, fontWeight: 800, color: selectedArtist.accentColor }}>
+                {selectedArtist.honorific}
+              </div>
+              <h2 className="font-display" style={{ margin: '4px 0 4px', fontSize: 22, fontWeight: 900 }}>
+                {selectedArtist.name}
+              </h2>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
+                {selectedArtist.tradition} • {selectedArtist.region}
+              </div>
+
+              <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>Biography</div>
+              <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                {selectedArtist.biography}
+              </p>
+
+              <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>Achievements & Honours</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
+                {selectedArtist.achievements.map((ach) => (
+                  <div
+                    key={ach}
+                    style={{ fontSize: 12, padding: '7px 10px', borderRadius: 10, background: 'var(--surface-alt)' }}
+                  >
+                    ★ {ach}
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>Contributions</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
+                {selectedArtist.contributions.map((con) => (
+                  <div
+                    key={con}
+                    style={{ fontSize: 12, padding: '7px 10px', borderRadius: 10, background: 'var(--surface-alt)' }}
+                  >
+                    • {con}
+                  </div>
+                ))}
+              </div>
+
+              {(() => {
+                const dance = FOLK_DANCE_CATALOG.find((d) => d.id === selectedArtist.relatedDanceId);
+                if (!dance) return null;
+                return (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ width: '100%', background: selectedArtist.accentColor }}
+                    onClick={() => {
+                      setSelectedArtist(null);
+                      onOpenDance(dance);
+                    }}
+                  >
+                    Learn {dance.name} <ChevronRight size={15} />
+                  </button>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
       )}
 
       {activeVideo && (

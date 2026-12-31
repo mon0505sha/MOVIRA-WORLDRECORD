@@ -190,24 +190,39 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
         {/* Player Area */}
         <div style={{ padding: '12px 16px' }}>
           {viewMode === 'stream' ? (
-            <div
-              style={{
-                position: 'relative',
-                width: '100%',
-                aspectRatio: '16 / 9',
-                borderRadius: 16,
-                overflow: 'hidden',
-                background: '#141110',
-              }}
-            >
-              <iframe
-                title={video.title}
-                src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-                style={{ width: '100%', height: '100%', border: 'none' }}
-              />
+            <div>
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  aspectRatio: '16 / 9',
+                  borderRadius: 16,
+                  overflow: 'hidden',
+                  background: '#141110',
+                }}
+              >
+                <iframe
+                  title={video.title}
+                  src={`https://www.youtube.com/embed/${video.youtubeId}?rel=0&playsinline=1&modestbranding=1`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  style={{ width: '100%', height: '100%', border: 'none' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                  Topic video playing in Movira
+                </span>
+                <a
+                  href={`https://www.youtube.com/watch?v=${video.youtubeId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)', textDecoration: 'none' }}
+                >
+                  Open in YouTube ↗
+                </a>
+              </div>
             </div>
           ) : (
             <div>

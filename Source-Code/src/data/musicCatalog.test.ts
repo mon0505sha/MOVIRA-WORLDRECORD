@@ -13,11 +13,11 @@ describe('Movira Folk Music Catalog', () => {
     }
   });
 
-  it('has valid BPM, duration, and stream/synth metadata for every track', () => {
+  it('has valid BPM, duration, YouTube ID, and synth metadata for every track', () => {
     for (const track of FOLK_MUSIC_TRACKS) {
       expect(track.bpm).toBeGreaterThanOrEqual(60);
       expect(track.durationSec).toBeGreaterThan(30);
-      expect(track.streamUrl.startsWith('https://')).toBe(true);
+      expect(track.youtubeId.length).toBeGreaterThanOrEqual(8);
       expect(track.synthScaleHz.length).toBeGreaterThanOrEqual(4);
     }
   });

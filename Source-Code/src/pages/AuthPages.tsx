@@ -68,7 +68,11 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
     const errors: Record<string, string> = {};
     const emailErr = validateEmail(email);
     if (emailErr) errors.email = emailErr;
-    if (!password) errors.password = 'Password is required.';
+    if (!password) {
+      errors.password = 'Password is required.';
+    } else if (password.length < 6) {
+      errors.password = 'Password must be at least 6 characters.';
+    }
 
     setFieldErrors(errors);
     setFormError('');
@@ -83,6 +87,17 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
       return;
     }
     onAuthenticated(res.user);
+  };
+
+  const handleQuickDemoLogin = async () => {
+    setSubmitting(true);
+    setFormError('');
+    setFieldErrors({});
+    const res = await loginUser('dancer@movira.app', 'MoviraDance1');
+    setSubmitting(false);
+    if (res.ok) {
+      onAuthenticated(res.user);
+    }
   };
 
   const handleSignUpSubmit = async (e: React.FormEvent) => {
@@ -318,9 +333,19 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
               </button>
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
+            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginBottom: 10 }} disabled={submitting}>
               <ShieldCheck size={16} />
               {submitting ? 'Signing in...' : 'Sign In'}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-tonal"
+              style={{ width: '100%' }}
+              disabled={submitting}
+              onClick={handleQuickDemoLogin}
+            >
+              Quick Demo Sign In (dancer@movira.app)
             </button>
           </form>
         )}

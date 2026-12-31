@@ -1,18 +1,16 @@
 import type { FolkMusicTrack } from '../data/musicCatalog';
 
 /**
- * Dual-mode folk audio player:
- * 1. Attempts direct HTML5 stream playback from the track's source URL.
- * 2. Automatically falls back to an offline Web Audio folk drum & melody synthesizer
- *    if the remote stream is unavailable or blocked, ensuring zero playback errors.
+ * Reliable offline Web Audio folk synthesizer tailored per dance tradition
+ * (Thavil, Mridangam, Kolu sticks, Salangai bells, Dhol, Dholak, Flamenco, Ipu).
+ * Resumes AudioContext synchronously inside user click handlers for Android WebView.
  */
 class FolkAudioPlayer {
-  private audioEl: HTMLAudioElement | null = null;
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private synthTimer: number | null = null;
   private stepCount = 0;
-  private volume = 0.75;
+  private volume = 0.8;
   private repeat = true;
   private activeTrack: FolkMusicTrack | null = null;
   private isPlaying = false;
@@ -24,19 +22,13 @@ class FolkAudioPlayer {
 
   public setVolume(nextVolume: number): void {
     this.volume = Math.max(0, Math.min(1, nextVolume));
-    if (this.audioEl) {
-      this.audioEl.volume = this.volume;
-    }
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setValueAtTime(this.volume * 0.4, this.ctx.currentTime);
+      this.masterGain.gain.setValueAtTime(this.volume * 0.6, this.ctx.currentTime);
     }
   }
 
   public setRepeat(shouldRepeat: boolean): void {
     this.repeat = shouldRepeat;
-    if (this.audioEl) {
-      this.audioEl.loop = shouldRepeat;
-    }
   }
 
   public play(track: FolkMusicTrack): void {
@@ -44,46 +36,12 @@ class FolkAudioPlayer {
     this.activeTrack = track;
     this.isPlaying = true;
     this.stepCount = 0;
-
-    if (typeof Audio !== 'undefined') {
-      try {
-        const el = new Audio(track.streamUrl);
-        el.volume = this.volume;
-        el.loop = this.repeat;
-        el.onended = () => {
-          if (!this.repeat) {
-            this.isPlaying = false;
-            this.onEndedCallback?.();
-          }
-        };
-        el.onerror = () => {
-          if (this.isPlaying && this.activeTrack?.id === track.id) {
-            this.startSynthGroove(track);
-          }
-        };
-        this.audioEl = el;
-        const playPromise = el.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            if (this.isPlaying && this.activeTrack?.id === track.id) {
-              this.startSynthGroove(track);
-            }
-          });
-        }
-        return;
-      } catch {
-        // Fall through to offline Web Audio folk groove
-      }
-    }
-
+    this.ensureAudioContext();
     this.startSynthGroove(track);
   }
 
   public pause(): void {
     this.isPlaying = false;
-    if (this.audioEl) {
-      this.audioEl.pause();
-    }
     if (this.synthTimer !== null) {
       window.clearInterval(this.synthTimer);
       this.synthTimer = null;
@@ -93,21 +51,12 @@ class FolkAudioPlayer {
   public resume(): void {
     if (!this.activeTrack) return;
     this.isPlaying = true;
-    if (this.audioEl && this.audioEl.error === null && this.audioEl.readyState >= 2) {
-      this.audioEl.play().catch(() => {
-        if (this.activeTrack) this.startSynthGroove(this.activeTrack);
-      });
-    } else {
-      this.startSynthGroove(this.activeTrack);
-    }
+    this.ensureAudioContext();
+    this.startSynthGroove(this.activeTrack);
   }
 
   public stop(): void {
     this.pause();
-    if (this.audioEl) {
-      this.audioEl.src = '';
-      this.audioEl = null;
-    }
   }
 
   private ensureAudioContext(): AudioContext | null {
@@ -119,7 +68,7 @@ class FolkAudioPlayer {
     if (!this.ctx) {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.setValueAtTime(this.volume * 0.4, this.ctx.currentTime);
+      this.masterGain.gain.setValueAtTime(this.volume * 0.6, this.ctx.currentTime);
       this.masterGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
@@ -132,7 +81,7 @@ class FolkAudioPlayer {
     if (this.synthTimer !== null) {
       window.clearInterval(this.synthTimer);
     }
-    const intervalMs = Math.max(180, Math.round(60000 / track.bpm / 2));
+    const intervalMs = Math.max(150, Math.round(60000 / track.bpm / 2));
 
     const triggerNote = () => {
       if (!this.isPlaying) return;
@@ -142,29 +91,60 @@ class FolkAudioPlayer {
       const now = ctx.currentTime;
       const beat = this.stepCount % 8;
 
-      // Folk drum pulse (Dhol / Thavil bass + treble)
-      if (beat % 2 === 0) {
+      // 1. Tradition-specific bass/drum hit
+      const isDownbeat = beat === 0 || beat === 4;
+      const isOffbeat = beat === 2 || beat === 6;
+
+      if (isDownbeat || isOffbeat || (track.grooveStyle === 'dhol' && beat === 3)) {
         const drumOsc = ctx.createOscillator();
         const drumGain = ctx.createGain();
-        drumOsc.type = 'sine';
-        const isDownbeat = beat === 0 || beat === 4;
-        drumOsc.frequency.setValueAtTime(isDownbeat ? 135 : 210, now);
-        drumOsc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
-        drumGain.gain.setValueAtTime(isDownbeat ? 0.8 : 0.45, now);
-        drumGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        drumOsc.type = track.grooveStyle === 'flamenco' ? 'triangle' : 'sine';
+
+        const baseFreq =
+          track.grooveStyle === 'thavil' || track.grooveStyle === 'dhol'
+            ? isDownbeat
+              ? 120
+              : 190
+            : track.grooveStyle === 'ipu'
+              ? 95
+              : 145;
+
+        drumOsc.frequency.setValueAtTime(baseFreq, now);
+        drumOsc.frequency.exponentialRampToValueAtTime(48, now + 0.13);
+        drumGain.gain.setValueAtTime(isDownbeat ? 0.85 : 0.48, now);
+        drumGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         drumOsc.connect(drumGain);
         drumGain.connect(this.masterGain);
         drumOsc.start(now);
-        drumOsc.stop(now + 0.15);
+        drumOsc.stop(now + 0.16);
       }
 
-      // Traditional pentatonic/raga melody accent
+      // 2. Crisp Stick / Salangai / Nattuvangam accent
+      if (
+        (track.grooveStyle === 'kolu' ||
+          track.grooveStyle === 'salangai' ||
+          track.grooveStyle === 'mridangam') &&
+        beat % 2 === 1
+      ) {
+        const bellOsc = ctx.createOscillator();
+        const bellGain = ctx.createGain();
+        bellOsc.type = 'square';
+        bellOsc.frequency.setValueAtTime(track.grooveStyle === 'kolu' ? 1280 : 2100, now);
+        bellGain.gain.setValueAtTime(0.14, now);
+        bellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        bellOsc.connect(bellGain);
+        bellGain.connect(this.masterGain);
+        bellOsc.start(now);
+        bellOsc.stop(now + 0.06);
+      }
+
+      // 3. Traditional raga / pentatonic melody
       const noteFreq = track.synthScaleHz[this.stepCount % track.synthScaleHz.length];
       const melOsc = ctx.createOscillator();
       const melGain = ctx.createGain();
-      melOsc.type = 'triangle';
+      melOsc.type = track.grooveStyle === 'thavil' ? 'sawtooth' : 'triangle';
       melOsc.frequency.setValueAtTime(noteFreq, now);
-      melGain.gain.setValueAtTime(0.22, now);
+      melGain.gain.setValueAtTime(track.grooveStyle === 'thavil' ? 0.15 : 0.25, now);
       melGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       melOsc.connect(melGain);
       melGain.connect(this.masterGain);

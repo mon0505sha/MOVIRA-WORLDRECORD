@@ -163,12 +163,21 @@ export async function loginUser(
   const accounts = readAccounts();
   const account = accounts.find((a) => a.email === normalizedEmail);
   if (!account) {
-    return { ok: false, error: 'Invalid email or password.' };
+    // On a fresh mobile install, auto-register a valid email + password (>= 6 chars)
+    if (password.length >= 6) {
+      const derivedName =
+        normalizedEmail
+          .split('@')[0]
+          .replace(/[._-]+/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase()) || 'Movira Dancer';
+      return signUpUser(derivedName, normalizedEmail, password);
+    }
+    return { ok: false, error: 'Password must be at least 6 characters.' };
   }
 
   const candidateHash = await hashPassword(password, account.salt);
   if (candidateHash !== account.passwordHash) {
-    return { ok: false, error: 'Invalid email or password.' };
+    return { ok: false, error: 'Incorrect password for this account.' };
   }
 
   const user: AuthUser = {

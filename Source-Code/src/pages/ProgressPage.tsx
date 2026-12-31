@@ -17,6 +17,7 @@ import {
   Music,
   Pencil,
   Play,
+  Settings,
   Sun,
   Trash2,
   Trophy,
@@ -25,6 +26,7 @@ import {
 import { PhotoLightboxModal, VideoPlayerModal } from '../components/MediaViewerModal';
 import { MiniAiMentor } from '../components/MiniAiMentor';
 import { ProgressChartsCard } from '../components/ProgressChartsCard';
+import { SettingsModal } from '../components/SettingsModal';
 import { UserProfileModal } from '../components/UserProfileModal';
 import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import {
@@ -41,7 +43,9 @@ import {
   getOfflineStats,
   type OfflineState,
 } from '../utils/offlineStore';
+import type { NotificationPreferences } from '../utils/notificationsStore';
 import type { UserProfile } from '../utils/profileStore';
+import type { AppSettings } from '../utils/settingsStore';
 
 type FavTab = 'all' | 'dances' | 'tutorials' | 'videos' | 'images';
 
@@ -49,6 +53,8 @@ interface ProgressPageProps {
   user: AuthUser | null;
   userProfile: UserProfile;
   offlineState: OfflineState;
+  appSettings: AppSettings;
+  notifPrefs: NotificationPreferences;
   completedStepIds: string[];
   completedDailyDates: string[];
   enrolledDanceIds: string[];
@@ -64,6 +70,8 @@ interface ProgressPageProps {
   quizBestScore: number;
   themePreference: ThemePreference;
   onSaveProfile: (next: UserProfile) => void;
+  onUpdateSettings: (next: AppSettings) => void;
+  onUpdateNotifPrefs: (next: NotificationPreferences) => void;
   onToggleOfflineMode: () => void;
   onToggleDownloadDance: (danceId: string) => void;
   onToggleDownloadVideo: (videoId: string) => void;
@@ -83,6 +91,8 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   user,
   userProfile,
   offlineState,
+  appSettings,
+  notifPrefs,
   completedStepIds,
   completedDailyDates,
   enrolledDanceIds,
@@ -98,6 +108,8 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   quizBestScore,
   themePreference,
   onSaveProfile,
+  onUpdateSettings,
+  onUpdateNotifPrefs,
   onToggleOfflineMode,
   onToggleDownloadDance,
   onToggleDownloadVideo,
@@ -114,6 +126,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
 }) => {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [favTab, setFavTab] = useState<FavTab>('all');
   const [activeVideo, setActiveVideo] = useState<FolkVideoItem | null>(null);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
@@ -173,7 +186,17 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
 
   return (
     <div className="page-scroll">
-      <h1 style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 900 }}>My Learning & AI Mentor</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900 }}>My Learning & Settings</h1>
+        <button
+          type="button"
+          className="btn btn-outline"
+          style={{ padding: '8px 12px', fontSize: 12 }}
+          onClick={() => setShowSettingsModal(true)}
+        >
+          <Settings size={15} /> Settings
+        </button>
+      </div>
 
       {/* Dancer Profile Card */}
       <div className="card" style={{ padding: '14px 16px', marginBottom: 14 }}>
@@ -907,6 +930,17 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           onSaveProfile={onSaveProfile}
           onOpenDance={onOpenDance}
           onClose={() => setShowProfileModal(false)}
+        />
+      )}
+      {showSettingsModal && (
+        <SettingsModal
+          themePreference={themePreference}
+          appSettings={appSettings}
+          notifPrefs={notifPrefs}
+          onChangeTheme={onChangeTheme}
+          onUpdateSettings={onUpdateSettings}
+          onUpdateNotifPrefs={onUpdateNotifPrefs}
+          onClose={() => setShowSettingsModal(false)}
         />
       )}
     </div>

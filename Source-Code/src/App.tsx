@@ -53,6 +53,12 @@ import {
   saveUserProfile,
   type UserProfile,
 } from './utils/profileStore';
+import {
+  LOCALIZED_STRINGS,
+  loadAppSettings,
+  saveAppSettings,
+  type AppSettings,
+} from './utils/settingsStore';
 
 type ActiveTab = 'home' | 'explore' | 'videos' | 'practice' | 'community' | 'progress';
 
@@ -77,10 +83,17 @@ export const App: React.FC = () => {
     loadUserProfile(user?.name, user?.email),
   );
   const [offlineState, setOfflineState] = useState<OfflineState>(() => loadOfflineState());
+  const [appSettings, setAppSettings] = useState<AppSettings>(() => loadAppSettings());
 
   useEffect(() => {
     saveOfflineState(offlineState);
   }, [offlineState]);
+
+  useEffect(() => {
+    saveAppSettings(appSettings);
+  }, [appSettings]);
+
+  const strings = LOCALIZED_STRINGS[appSettings.language];
 
   useEffect(() => {
     persistState(state);
@@ -294,6 +307,7 @@ export const App: React.FC = () => {
       case 'home':
         return (
           <HomePage
+            academySubtitle={strings.academySubtitle}
             completedStepIds={state.completedStepIds}
             completedDailyDates={state.completedDailyDates}
             favoriteVideoIds={state.favoriteVideoIds}
@@ -396,6 +410,8 @@ export const App: React.FC = () => {
             user={user}
             userProfile={userProfile}
             offlineState={offlineState}
+            appSettings={appSettings}
+            notifPrefs={notifPrefs}
             completedStepIds={state.completedStepIds}
             completedDailyDates={state.completedDailyDates}
             enrolledDanceIds={state.enrolledDanceIds}
@@ -411,6 +427,8 @@ export const App: React.FC = () => {
             quizBestScore={state.quizBestScore}
             themePreference={state.themePreference}
             onSaveProfile={(next) => setUserProfile(saveUserProfile(next))}
+            onUpdateSettings={setAppSettings}
+            onUpdateNotifPrefs={setNotifPrefs}
             onToggleOfflineMode={() =>
               setOfflineState((prev) => ({
                 ...prev,
@@ -481,7 +499,7 @@ export const App: React.FC = () => {
                 <span className="nav-pill">
                   <Home size={19} />
                 </span>
-                Home
+                {strings.homeTab}
               </button>
               <button
                 type="button"
@@ -491,7 +509,7 @@ export const App: React.FC = () => {
                 <span className="nav-pill">
                   <Compass size={19} />
                 </span>
-                Explore
+                {strings.exploreTab}
               </button>
               <button
                 type="button"
@@ -501,7 +519,7 @@ export const App: React.FC = () => {
                 <span className="nav-pill">
                   <Film size={19} />
                 </span>
-                Videos
+                {strings.videosTab}
               </button>
               <button
                 type="button"
@@ -511,7 +529,7 @@ export const App: React.FC = () => {
                 <span className="nav-pill">
                   <Music size={19} />
                 </span>
-                Practice
+                {strings.practiceTab}
               </button>
               <button
                 type="button"
@@ -521,7 +539,7 @@ export const App: React.FC = () => {
                 <span className="nav-pill">
                   <Users size={19} />
                 </span>
-                Community
+                {strings.communityTab}
               </button>
               <button
                 type="button"
@@ -531,7 +549,7 @@ export const App: React.FC = () => {
                 <span className="nav-pill">
                   <BarChart3 size={19} />
                 </span>
-                My Learning
+                {strings.learningTab}
               </button>
             </nav>
           )}

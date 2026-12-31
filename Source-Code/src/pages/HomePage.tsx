@@ -32,6 +32,7 @@ import {
 const REGIONS: DanceRegion[] = ['South Asia', 'Europe', 'Americas', 'Oceania'];
 
 interface HomePageProps {
+  academySubtitle?: string;
   completedStepIds: string[];
   completedDailyDates: string[];
   favoriteVideoIds: string[];
@@ -58,6 +59,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
+  academySubtitle = 'Folk Dance Academy',
   completedStepIds,
   completedDailyDates,
   favoriteVideoIds,
@@ -122,7 +124,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           />
           <div>
             <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, letterSpacing: -0.5 }}>Movira</h1>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>Folk Dance Academy</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>{academySubtitle}</div>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

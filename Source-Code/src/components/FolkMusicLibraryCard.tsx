@@ -130,15 +130,23 @@ export const FolkMusicLibraryCard: React.FC = () => {
           <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9' }}>
             <iframe
               title={activeTrack.title}
-              src={`https://www.youtube.com/embed/${activeTrack.youtubeId}?rel=0&playsinline=1&modestbranding=1`}
+              src={`https://www.youtube.com/embed/${activeTrack.youtubeId}?rel=0&playsinline=1&modestbranding=1&origin=https://movira.academy`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
               style={{ width: '100%', height: '100%', border: 'none' }}
             />
           </div>
-          <div style={{ padding: '10px 12px', color: '#ffffff', fontSize: 12, fontWeight: 700 }}>
-            {activeTrack.title} • {activeTrack.tradition}
+          <div style={{ padding: '10px 12px', color: '#ffffff', fontSize: 12, fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>{activeTrack.title} • {activeTrack.tradition}</span>
+            <a
+              href={`https://www.youtube.com/watch?v=${activeTrack.youtubeId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#FDE68A', textDecoration: 'none', fontSize: 11 }}
+            >
+              YouTube ↗
+            </a>
           </div>
         </div>
       ) : (

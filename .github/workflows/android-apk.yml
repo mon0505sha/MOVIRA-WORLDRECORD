@@ -37,11 +37,12 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Generate release keystore
+      - name: Configure persistent release keystore
         working-directory: Source-Code/android
         run: |
-          rm -f movira-release.keystore keystore.properties
-          keytool -genkey -v -keystore movira-release.keystore -alias movira -keyalg RSA -keysize 2048 -validity 10000 -storepass movira2026 -keypass movira2026 -dname "CN=Movira, OU=FolkDance, O=Movira, L=Chennai, S=TN, C=IN"
+          if [ ! -f movira-release.keystore ]; then
+            keytool -genkey -v -keystore movira-release.keystore -alias movira -keyalg RSA -keysize 2048 -validity 10000 -storepass movira2026 -keypass movira2026 -dname "CN=Movira Academy, OU=Folk Dance, O=Movira, L=Chennai, S=Tamil Nadu, C=IN"
+          fi
           printf "storeFile=movira-release.keystore\nstorePassword=movira2026\nkeyAlias=movira\nkeyPassword=movira2026\n" > keystore.properties
 
       - name: Build signed release APK
@@ -57,11 +58,11 @@ jobs:
           name: MOVIRA-APK
           path: Source-Code/android/app/build/outputs/apk/release/MOVIRA.apk
 
-      - name: Publish v1.0.1 GitHub Release with MOVIRA.apk
+      - name: Publish v1.0.4 GitHub Release with MOVIRA.apk
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.3
-          name: Movira v1.0.3 (Signed Release APK)
+          tag_name: v1.0.4
+          name: Movira v1.0.4 (Signed Release APK)
           files: Source-Code/android/app/build/outputs/apk/release/MOVIRA.apk
           draft: false
           prerelease: false

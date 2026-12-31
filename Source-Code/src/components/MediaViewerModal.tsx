@@ -16,6 +16,7 @@ import { FOLK_DANCE_CATALOG } from '../data/folkDanceCatalog';
 import type { FolkPhotoItem, FolkVideoItem } from '../data/mediaCatalog';
 import type { FolkDance } from '../models/danceModels';
 import { audioMetronome } from '../utils/audioMetronome';
+import { fetchLiveYouTubeMetadata, type YouTubeOEmbedInfo } from '../services/moviraBackendApi';
 import { FootworkStageVisualizer } from './FootworkStageVisualizer';
 
 interface VideoPlayerModalProps {
@@ -44,6 +45,18 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
   );
   const [countIndex, setCountIndex] = useState(0);
   const [playingDemo, setPlayingDemo] = useState(true);
+  const [liveMeta, setLiveMeta] = useState<YouTubeOEmbedInfo | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLiveMeta(null);
+    void fetchLiveYouTubeMetadata(video.youtubeId).then((info) => {
+      if (active && info) setLiveMeta(info);
+    });
+    return () => {
+      active = false;
+    };
+  }, [video.youtubeId]);
 
   const dance = FOLK_DANCE_CATALOG.find((d) => d.id === video.danceId) ?? FOLK_DANCE_CATALOG[0];
   const step = dance.steps[0];
@@ -202,8 +215,8 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
                 }}
               >
                 <iframe
-                  title={video.title}
-                  src={`https://www.youtube.com/embed/${video.youtubeId}?rel=0&playsinline=1&modestbranding=1`}
+                  title={liveMeta?.title ?? video.title}
+                  src={`https://www.youtube.com/embed/${video.youtubeId}?rel=0&playsinline=1&modestbranding=1&origin=https://movira.academy`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   referrerPolicy="strict-origin-when-cross-origin"
@@ -212,7 +225,7 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
                 <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                  Topic video playing in Movira
+                  {liveMeta ? `Verified: ${liveMeta.authorName}` : 'Topic video playing in Movira'}
                 </span>
                 <a
                   href={`https://www.youtube.com/watch?v=${video.youtubeId}`}

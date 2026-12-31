@@ -6,7 +6,7 @@
 
 > **Chest No:** `217`  
 > **Platform:** Android (`React.js` + TypeScript + Capacitor)  
-> **Latest Release:** `v1.0.3` — `apk/MOVIRA.apk`  
+> **Latest Release:** `v1.0.4` — `apk/MOVIRA.apk`  
 > **Status:** `Completed`
 
 ---
@@ -73,12 +73,12 @@ Movira uses a custom, colorful Indian folk dance emblem (`assets/movira-logo.png
 
 ## Latest Release & APK
 
-- **Version:** `v1.0.3`
+- **Version:** `v1.0.4`
 - **Package ID:** `com.movira.academy`
 - **APK Target Path:** [`apk/`](apk/) → `apk/MOVIRA.apk`
-- **GitHub Release APK Download Link:** `https://github.com/mon0505sha/MOVIRA-WORLDRECORD/releases/download/v1.0.3/MOVIRA.apk`
+- **GitHub Release APK Download Link:** `https://github.com/mon0505sha/MOVIRA-WORLDRECORD/releases/download/v1.0.4/MOVIRA.apk`
 - **WhatsApp Share Link (1-Tap Share):**  
-  `https://wa.me/?text=Download%20Movira%20-%20Folk%20Dance%20Learning%20App%20(v1.0.3)%3A%20https%3A%2F%2Fgithub.com%2Fmon0505sha%2FMOVIRA-WORLDRECORD%2Freleases%2Fdownload%2Fv1.0.3%2FMOVIRA.apk`
+  `https://wa.me/?text=Download%20Movira%20-%20Folk%20Dance%20Learning%20App%20(v1.0.4)%3A%20https%3A%2F%2Fgithub.com%2Fmon0505sha%2FMOVIRA-WORLDRECORD%2Freleases%2Fdownload%2Fv1.0.4%2FMOVIRA.apk`
 
 > **Build Environment Note:** `npx cap sync android` synced all production web assets into `Source-Code/android/app/src/main/assets/public/`, and `.github/workflows/android-apk.yml` is configured to compile `MOVIRA.apk` on GitHub Actions. Because the Android SDK (`ANDROID_HOME`) and Gradle are not installed on this local Windows machine, `apk/MOVIRA.apk` is built via GitHub Actions or any workstation with Android Studio installed.
 

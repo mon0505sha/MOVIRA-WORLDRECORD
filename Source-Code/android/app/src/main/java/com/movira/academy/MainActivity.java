@@ -1,4 +1,4 @@
-package com.movira.folkdance;
+package com.movira.academy;
 
 import com.getcapacitor.BridgeActivity;
 

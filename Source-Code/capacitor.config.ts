@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.movira.folkdance',
+  appId: 'com.movira.academy',
   appName: 'Movira',
   webDir: 'dist',
   android: {

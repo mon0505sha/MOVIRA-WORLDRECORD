@@ -115,7 +115,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <span style={{ fontWeight: 800, fontSize: 14 }}>{Math.round(continueProgress * 100)}%</span>
         </div>
 
-        <div style={{ fontSize: 24, fontWeight: 900 }}>{continueDance.name}</div>
+        <div className="font-display" style={{ fontSize: 25, fontWeight: 900 }}>{continueDance.name}</div>
         <div style={{ fontSize: 13, opacity: 0.85, marginTop: 3 }}>
           {continueDance.origin}, {continueDance.country} • {continueDance.rhythmMeter}
         </div>
@@ -161,20 +161,35 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* KPI Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
-        <div className="card" style={{ padding: '12px 10px', textAlign: 'center' }}>
-          <CheckCircle2 size={20} color="var(--success)" style={{ margin: '0 auto 4px' }} />
+        <div className="card card-interactive" style={{ padding: '12px 10px', textAlign: 'center' }}>
+          <div
+            className="icon-badge"
+            style={{ width: 34, height: 34, borderRadius: 11, background: 'rgba(42, 123, 76, 0.14)', margin: '0 auto 6px', boxShadow: 'none' }}
+          >
+            <CheckCircle2 size={18} color="var(--success)" />
+          </div>
           <div style={{ fontSize: 16, fontWeight: 900 }}>
             {completedStepIds.length}/{totalSteps}
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Steps Mastered</div>
         </div>
-        <div className="card" style={{ padding: '12px 10px', textAlign: 'center' }}>
-          <Clock size={20} color="var(--tertiary)" style={{ margin: '0 auto 4px' }} />
+        <div className="card card-interactive" style={{ padding: '12px 10px', textAlign: 'center' }}>
+          <div
+            className="icon-badge"
+            style={{ width: 34, height: 34, borderRadius: 11, background: 'rgba(40, 75, 126, 0.14)', margin: '0 auto 6px', boxShadow: 'none' }}
+          >
+            <Clock size={18} color="var(--tertiary)" />
+          </div>
           <div style={{ fontSize: 16, fontWeight: 900 }}>{totalPracticeMinutes}m</div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Logged Time</div>
         </div>
-        <div className="card" style={{ padding: '12px 10px', textAlign: 'center' }}>
-          <Award size={20} color="var(--secondary)" style={{ margin: '0 auto 4px' }} />
+        <div className="card card-interactive" style={{ padding: '12px 10px', textAlign: 'center' }}>
+          <div
+            className="icon-badge"
+            style={{ width: 34, height: 34, borderRadius: 11, background: 'rgba(223, 134, 38, 0.15)', margin: '0 auto 6px', boxShadow: 'none' }}
+          >
+            <Award size={18} color="var(--secondary)" />
+          </div>
           <div style={{ fontSize: 16, fontWeight: 900 }}>
             {quizBestScore}/{FOLK_QUIZ_QUESTIONS.length}
           </div>
@@ -207,7 +222,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {FOLK_DANCE_CATALOG.map((dance) => (
           <div
             key={dance.id}
-            className="card"
+            className="card card-interactive"
             onClick={() => onOpenDance(dance)}
             style={{ minWidth: 220, maxWidth: 220, padding: 14, cursor: 'pointer' }}
           >
@@ -228,7 +243,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Practice Studio Shortcut */}
       <div
-        className="card"
+        className="card card-interactive"
         onClick={onOpenPractice}
         style={{
           padding: '14px 16px',

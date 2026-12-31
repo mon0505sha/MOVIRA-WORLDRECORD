@@ -22,7 +22,7 @@ export const FolkDanceCard: React.FC<FolkDanceCardProps> = ({
   const totalMinutes = dance.steps.reduce((sum, s) => sum + s.durationMinutes, 0);
 
   return (
-    <div className="card" style={{ overflow: 'hidden' }}>
+    <div className="card card-interactive" style={{ overflow: 'hidden' }}>
       <div
         onClick={onTap}
         style={{
@@ -39,7 +39,7 @@ export const FolkDanceCard: React.FC<FolkDanceCardProps> = ({
           <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.85 }}>
             {dance.region} • {dance.origin}, {dance.country}
           </div>
-          <div style={{ fontSize: 20, fontWeight: 900, marginTop: 2 }}>{dance.name}</div>
+          <div className="font-display" style={{ fontSize: 21, fontWeight: 900, marginTop: 2 }}>{dance.name}</div>
         </div>
         <button
           type="button"

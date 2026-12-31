@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart3, Compass, Film, Home, Music } from 'lucide-react';
+import { NotificationsModal } from './components/NotificationsModal';
 import { SplashScreen } from './components/SplashScreen';
 import { FOLK_DANCE_CATALOG } from './data/folkDanceCatalog';
 import type { DanceRegion, FolkDance, ThemePreference } from './models/danceModels';
@@ -23,6 +24,15 @@ import {
   toggleIdInList,
   type MoviraStateSnapshot,
 } from './state/moviraStore';
+import {
+  filterVisibleNotifications,
+  loadNotificationPrefs,
+  loadNotifications,
+  saveNotificationPrefs,
+  saveNotifications,
+  type MoviraNotification,
+  type NotificationPreferences,
+} from './utils/notificationsStore';
 
 type ActiveTab = 'home' | 'explore' | 'videos' | 'practice' | 'progress';
 
@@ -39,10 +49,25 @@ export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [exploreRegion, setExploreRegion] = useState<DanceRegion | null>(null);
   const [overlay, setOverlay] = useState<OverlayRoute>({ kind: 'none' });
+  const [notifications, setNotifications] = useState<MoviraNotification[]>(() => loadNotifications());
+  const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences>(() => loadNotificationPrefs());
+  const [showNotifsModal, setShowNotifsModal] = useState(false);
 
   useEffect(() => {
     persistState(state);
   }, [state]);
+
+  useEffect(() => {
+    saveNotifications(notifications);
+  }, [notifications]);
+
+  useEffect(() => {
+    saveNotificationPrefs(notifPrefs);
+  }, [notifPrefs]);
+
+  const unreadCount = filterVisibleNotifications(notifications, notifPrefs).filter(
+    (n) => !n.read,
+  ).length;
 
   useEffect(() => {
     const applyTheme = () => {
@@ -227,12 +252,14 @@ export const App: React.FC = () => {
             practiceLogs={state.practiceLogs}
             totalXp={totalXp}
             streakDays={streakDays}
+            unreadNotifications={unreadCount}
             totalPracticeMinutes={totalMinutes}
             quizBestScore={state.quizBestScore}
             continueDance={continueDance}
             onOpenDance={openDance}
             onResumeLesson={resumeLesson}
             onCompleteDailyChallenge={handleCompleteDailyChallenge}
+            onOpenNotifications={() => setShowNotifsModal(true)}
             onWatchVideo={recordWatchedVideo}
             onToggleFavoriteVideo={toggleFavoriteVideo}
             onToggleFavoritePhoto={toggleFavoritePhoto}
@@ -404,6 +431,24 @@ export const App: React.FC = () => {
             </nav>
           )}
         </>
+      )}
+      {showNotifsModal && (
+        <NotificationsModal
+          notifications={notifications}
+          prefs={notifPrefs}
+          onUpdatePrefs={setNotifPrefs}
+          onMarkRead={(id) =>
+            setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+          }
+          onMarkAllRead={() =>
+            setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+          }
+          onNavigate={(target) => {
+            setOverlay({ kind: 'none' });
+            setActiveTab(target);
+          }}
+          onClose={() => setShowNotifsModal(false)}
+        />
       )}
     </div>
   );

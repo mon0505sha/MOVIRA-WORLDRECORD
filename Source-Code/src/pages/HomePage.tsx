@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Award,
   BarChart3,
+  Bell,
   CheckCircle2,
   Clock,
   Compass,
@@ -38,12 +39,14 @@ interface HomePageProps {
   practiceLogs: PracticeLogEntry[];
   totalXp: number;
   streakDays: number;
+  unreadNotifications: number;
   totalPracticeMinutes: number;
   quizBestScore: number;
   continueDance: FolkDance;
   onOpenDance: (dance: FolkDance) => void;
   onResumeLesson: (dance: FolkDance) => void;
   onCompleteDailyChallenge: (isoDate: string) => void;
+  onOpenNotifications: () => void;
   onWatchVideo: (videoId: string) => void;
   onToggleFavoriteVideo: (videoId: string) => void;
   onToggleFavoritePhoto: (photoId: string) => void;
@@ -61,12 +64,14 @@ export const HomePage: React.FC<HomePageProps> = ({
   practiceLogs,
   totalXp,
   streakDays,
+  unreadNotifications,
   totalPracticeMinutes,
   quizBestScore,
   continueDance,
   onOpenDance,
   onResumeLesson,
   onCompleteDailyChallenge,
+  onOpenNotifications,
   onWatchVideo,
   onToggleFavoriteVideo,
   onToggleFavoritePhoto,
@@ -118,13 +123,13 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>Folk Dance Academy</div>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: 4,
-              padding: '6px 10px',
+              padding: '6px 9px',
               borderRadius: 999,
               background: 'rgba(217, 107, 39, 0.14)',
               color: '#D96B27',
@@ -139,7 +144,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: 4,
-              padding: '6px 10px',
+              padding: '6px 9px',
               borderRadius: 999,
               background: 'var(--primary-soft)',
               color: 'var(--primary)',
@@ -149,6 +154,48 @@ export const HomePage: React.FC<HomePageProps> = ({
           >
             <Zap size={14} /> {totalXp} XP
           </span>
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            aria-label="Open notifications"
+            style={{
+              position: 'relative',
+              width: 36,
+              height: 36,
+              borderRadius: 12,
+              border: '1px solid var(--border)',
+              background: 'var(--surface)',
+              color: 'var(--text)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <Bell size={17} />
+            {unreadNotifications > 0 && (
+              <span
+                style={{
+                  position: 'absolute',
+                  top: -4,
+                  right: -4,
+                  minWidth: 17,
+                  height: 17,
+                  borderRadius: 999,
+                  background: 'var(--primary)',
+                  color: '#ffffff',
+                  fontSize: 10,
+                  fontWeight: 900,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '0 4px',
+                }}
+              >
+                {unreadNotifications}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 

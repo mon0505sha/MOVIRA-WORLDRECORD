@@ -58,11 +58,11 @@ jobs:
           name: MOVIRA-APK
           path: Source-Code/android/app/build/outputs/apk/release/MOVIRA.apk
 
-      - name: Publish v1.0.6 GitHub Release with MOVIRA.apk
+      - name: Publish v1.0.7 GitHub Release with MOVIRA.apk
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.6
-          name: Movira v1.0.6 (Signed Release APK)
+          tag_name: v1.0.7
+          name: Movira v1.0.7 (Signed Release APK)
           files: Source-Code/android/app/build/outputs/apk/release/MOVIRA.apk
           draft: false
           prerelease: false

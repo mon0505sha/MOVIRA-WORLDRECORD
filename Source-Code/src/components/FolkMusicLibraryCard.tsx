@@ -129,6 +129,7 @@ export const FolkMusicLibraryCard: React.FC = () => {
         >
           <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9' }}>
             <iframe
+              key={activeTrack.id}
               title={activeTrack.title}
               src={`https://www.youtube.com/embed/${activeTrack.youtubeId}?rel=0&playsinline=1&modestbranding=1&origin=https://movira.academy`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
